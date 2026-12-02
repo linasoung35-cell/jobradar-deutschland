@@ -10,7 +10,7 @@ export async function onRequestPost({request,env}) {
   }
   if (data.privacy_consent !== 'yes') return json({error:'Bitte bestätige die Datenschutzhinweise.'},400);
   const email = data.applicant_email.trim();
-  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return json({error:'Bitte gib eine gültige E-Mail-Adresse ein.'},400);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({error:'Bitte gib eine gültige E-Mail-Adresse ein.'},400);
   const jobId = data.job_id ? Number(data.job_id) : null;
   if (data.job_id && (!Number.isInteger(jobId) || jobId < 1)) return json({error:'Ungültige Stellenanzeige.'},400);
   if (jobId) {
