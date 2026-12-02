@@ -13,6 +13,7 @@ export async function onRequestGet({ params, env, request }) {
   const description = esc(job.description);
   const type = esc(job.employment_type || 'Nicht angegeben');
   const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
+  const isRemote = /deutschlandweit|100\\s*%\\s*(homeoffice|remote)|vollständig von zu hause|vollstaendig von zu hause/i.test((job.location || '') + ' ' + (job.description || ''));
   const schema = {
     '@context':'https://schema.org',
     '@type':'JobPosting',
@@ -21,7 +22,12 @@ export async function onRequestGet({ params, env, request }) {
     datePosted:date,
     employmentType:job.employment_type || undefined,
     hiringOrganization:{'@type':'Organization',name:job.company},
-    jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:job.location,addressCountry:'DE'}},
+    ...(isRemote ? {
+      jobLocationType:'TELECOMMUTE',
+      applicantLocationRequirements:{'@type':'Country',name:'Germany'}
+    } : {
+      jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:job.location,addressCountry:'DE'}}
+    }),
     url
   };
   return html(`<!doctype html>
