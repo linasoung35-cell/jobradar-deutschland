@@ -1,1 +1,34 @@
+import { html, esc } from '../_shared.js';
 
+export async function onRequestGet({ params, env, request }) {
+  const id = Number(params.id);
+  if (!Number.isInteger(id) || id < 1) return html('<h1>Stellenanzeige nicht gefunden</h1>', 404);
+  const job = await env.DB.prepare("SELECT id,title,company,location,employment_type,category,description,apply_url,published_at FROM jobs WHERE id=? AND status='approved'").bind(id).first();
+  if (!job) return html('<!doctype html><html lang="de"><meta charset="utf-8"><title>Nicht gefunden – JobRadar Deutschland</title><h1>Stellenanzeige nicht gefunden</h1><p>Diese Anzeige ist nicht verfügbar.</p><a href="/">Zur Startseite</a></html>', 404);
+  const origin = new URL(request.url).origin;
+  const url = origin + '/stellenangebot/' + job.id;
+  const title = esc(job.title);
+  const company = esc(job.company);
+  const location = esc(job.location);
+  const description = esc(job.description);
+  const type = esc(job.employment_type || 'Nicht angegeben');
+  const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
+  const schema = {
+    '@context':'https://schema.org',
+    '@type':'JobPosting',
+    title:job.title,
+    description:job.description,
+    datePosted:date,
+    employmentType:job.employment_type || undefined,
+    hiringOrganization:{'@type':'Organization',name:job.company},
+    jobLocation:{'@type':'Place',address:{'@type':'PostalAddress',addressLocality:job.location,addressCountry:'DE'}},
+    url
+  };
+  return html(`<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} – JobRadar Deutschland</title><meta name="description" content="${description.slice(0,155)}">
+<link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
+<link rel="stylesheet" href="/style.css"></head><body>
+<header class="site-header"><a class="brand" href="/"><span class="brand-mark">JR</span><span>JobRadar <b>Deutschland</b></span></a><nav><a href="/">Alle Stellenangebote</a></nav></header>
+<main class="admin-wrap"><p class="eyebrow">AKTUELLES STELLENANGEBOT</p><article class="admin-card"><h1>${title}</h1><p><strong>${company}</strong> · ${location}</p><p>${type}</p><p>${description}</p>${job.category ? '<p>Kategorie: '+esc(job.category)+'</p>' : ''}${job.apply_url ? '<p><a class="btn primary" href="'+esc(job.apply_url)+'" rel="nofollow noopener" target="_blank">Jetzt bewerben</a></p>' : ''}<p><a href="/">← Zurück zu allen Stellenangeboten</a></p></article></main></body></html>`);
+}
