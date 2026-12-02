@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,follow">
+  <title>Bewerbung – JobRadar Deutschland</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/bewerbung.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark">JR</span><span>JobRadar <b>Deutschland</b></span></a>
+    <nav><a href="/">Zur Startseite</a></nav>
+  </header>
+  <main class="admin-wrap">
+    <p class="eyebrow">DEINE BEWERBUNG</p>
+    <h1>Jetzt bewerben</h1>
+    <p>Fülle das Formular aus. Deine Bewerbung wird vertraulich an die JobRadar-Verwaltung übermittelt.</p>
+    <form id="applicationForm" class="admin-card">
+      <input type="hidden" name="job_id" id="jobId">
+      <label>Vor- und Nachname<input name="applicant_name" required maxlength="160" autocomplete="name"></label>
+      <label>E-Mail-Adresse<input name="applicant_email" type="email" required maxlength="254" autocomplete="email"></label>
+      <label>Telefon (optional)<input name="phone" type="tel" maxlength="40" autocomplete="tel"></label>
+      <label>Nachricht / kurze Vorstellung<textarea name="message" rows="6" required maxlength="5000" placeholder="Stelle dich kurz vor und teile uns mit, warum du dich bewirbst."></textarea></label>
+      <label style="display:none">Dieses Feld bitte leer lassen<input name="website" tabindex="-1" autocomplete="off"></label>
+      <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500"><input type="checkbox" name="privacy_consent" value="yes" required style="width:auto;margin-top:3px">Ich bin damit einverstanden, dass meine Angaben zur Bearbeitung meiner Bewerbung verarbeitet werden. Die Datenschutzhinweise habe ich gelesen.</label>
+      <button class="btn primary" type="submit">Bewerbung absenden</button>
+      <p id="applicationMessage" class="form-message" aria-live="polite"></p>
+    </form>
+  </main>
+  <footer class="site-footer"><p>© <span id="year"></span> JobRadar Deutschland</p><nav><a href="/datenschutz.html">Datenschutz</a><a href="/impressum.html">Impressum</a></nav></footer>
+</body>
+</html>
