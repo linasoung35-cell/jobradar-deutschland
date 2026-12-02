@@ -1,4 +1,4 @@
-import {json} from '../../_shared.js';
+import {json} from '../_shared.js';
 
 export async function onRequestPost({request, env}) {
   const data = await request.json();
