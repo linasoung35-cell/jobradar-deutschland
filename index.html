@@ -1,140 +1,58 @@
-!DOCTYPE html>
-html lang="de">
-head>
-  meta charset="UTF-8">
-  meta name="viewport" content="width=device-width, initial-scale=1.0">
-  title>JobRadar Deutschlandtitle>
-  style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f5f5; color: #333; }
-    .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
-    header { background: #1a73e8; color: white; padding: 30px 0; text-align: center; }
-    header h1 { font-size: 2.5rem; margin-bottom: 10px; }
-    header p { font-size: 1.1rem; opacity: 0.9; }
-    .search-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin: -30px auto 30px; max-width: 800px; position: relative; }
-    .search-section form { display: flex; flex-wrap: wrap; gap: 10px; }
-    .search-section input { flex: 1; min-width: 200px; padding: 12px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
-    .search-section button { padding: 12px 30px; background: #1a73e8; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
-    .search-section button:hover { background: #1557b0; }
-    .jobs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
-    .job-card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    .job-card h3 { color: #1a73e8; margin-bottom: 8px; }
-    .job-card .company { font-weight: 600; color: #555; margin-bottom: 5px; }
-    .job-card .location { color: #777; margin-bottom: 10px; }
-    .job-card .type { display: inline-block; background: #e8f0fe; color: #1a73e8; padding: 3px 10px; border-radius: 12px; font-size: 0.85rem; margin-bottom: 10px; }
-    .job-card a { color: #1a73e8; text-decoration: none; font-weight: 600; }
-    .job-card a:hover { text-decoration: underline; }
-    .submit-section { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-top: 30px; }
-    .submit-section h2 { margin-bottom: 15px; }
-    .submit-section form { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-    .submit-section input, .submit-section textarea, .submit-section select { padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem; }
-    .submit-section textarea { grid-column: span 2; min-height: 80px; }
-    .submit-section button { grid-column: span 2; padding: 12px; background: #1a73e8; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 1rem; }
-    .submit-section button:hover { background: #1557b0; }
-    .feedback { padding: 10px; border-radius: 4px; margin-top: 10px; display: none; }
-    .feedback.success { display: block; background: #d4edda; color: #155724; }
-    .feedback.error { display: block; background: #f8d7da; color: #721c24; }
-    footer { text-align: center; padding: 20px; margin-top: 30px; color: #777; }
-    @media (max-width: 768px) {
-      .submit-section form { grid-template-columns: 1fr; }
-      .submit-section textarea, .submit-section button { grid-column: span 1; }
-    }
-  style>
-head>
-body>
-  header>
-    div class="container">
-      h1>JobRadar Deutschlandh1>
-      p>Kostenloses deutsches Jobportal — Finden Sie Ihre Traumstellep>
-    div>
-  header>
-  div class="container">
-    div class="search-section">
-      form action="/api/jobs" method="GET">
-        input type="text" name="q" placeholder="Stichwort suchen..." aria-label="Suchbegriff">
-        input type="text" name="location" placeholder="Standort..." aria-label="Standort">
-        button type="submit" aria-label="Suchen">Suchenbutton>
-      form>
-    div>
-    h2> Aktuelles Stellenangeboth2>
-    div id="jobs-container" class="jobs-list">
-      p>Laden ...p>
-    div>
-    div class="submit-section">
-      h2>Stelle meldenh2>
-      form id="submit-form">
-        input type="text" name="title" placeholder="Titel" required>
-        input type="text" name="company" placeholder="Unternehmen" required>
-        input type="text" name="location" placeholder="Standort" required>
-        select name="employment_type" required>
-          option value="">Employment Type wählen
-          option value="full-time">Vollzeit
-          option value="part-time">Teilzeit
-          option value="contract">Projekt
-          option value="internship">Praktikum
-          option value="remote">Remote
-        select>
-        input type="text" name="category" placeholder="Kategorie">
-        textarea name="description" placeholder="Beschreibung" required>textarea>
-        input type="text" name="apply_url" placeholder="Bewerben-URL">
-        input type="email" name="contact_email" placeholder="Kontakt-E-Mail" required>
-        button type="submit">Einreichenbutton>
-        div id="submit-feedback" class="feedback" aria-live="polite">div>
-      form>
-    div>
-    footer>
-      p>&copy; 2026 JobRadar Deutschland. Alle Rechte vorbehalten.p>
-    footer>
-  div>
-  script>
-    async function loadJobs() {
-      try {
-        const res = await fetch('/api/jobs');
-        if (!res.ok) throw new Error('Fehler beim Laden');
-        const jobs = await res.json();
-        const container = document.getElementById('jobs-container');
-        if (jobs.length === 0) {
-          container.innerHTML = 'p>Keine Stellen gefunden.p>';
-          return;
-        }
-        container.innerHTML = jobs.map(job => `
-          div class="job-card">
-            h3>${job.title || 'Unbekannt'}h3>
-            div class="company">${job.company || ''}div>
-            div class="location">${job.location || ''}div>
-            ${job.employment_type ? span class="type">job.employment_typespan> : ''}
-            a href="${job.apply_url || '#'}" target="_blank">Mehr Infos →a>
-          div>
-        `).join('');
-      } catch (e) {
-        document.getElementById('jobs-container').innerHTML = 'p>Stellen konnten nicht geladen werden.p>';
-      }
-    }
-    document.getElementById('submit-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const form = e.target;
-      const feedback = document.getElementById('submit-feedback');
-      const data = Object.fromEntries(new FormData(form).entries());
-      try {
-        const res = await fetch('/api/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(data)
-        });
-        if (res.ok) {
-          feedback.className = 'feedback success';
-          feedback.textContent = 'Vielen Dank! Ihre Stelle wurde eingereicht.';
-          form.reset();
-        } else {
-          feedback.className = 'feedback error';
-          feedback.textContent = 'Fehler beim Einreichen. Bitte versuchen Sie es erneut.';
-        }
-      } catch (err) {
-        feedback.className = 'feedback error';
-        feedback.textContent = 'Netzwerkfehler. Bitte versuchen Sie es erneut.';
-      }
-    });
-    loadJobs();
-  script>
-body>
-html>
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="JobRadar Deutschland – Stellenangebote finden und kostenlos veröffentlichen.">
+  <meta name="robots" content="index,follow">
+  <title>JobRadar Deutschland – Stellenangebote finden</title>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark">JR</span><span>JobRadar <b>Deutschland</b></span></a>
+    <nav><a href="#stellenangebote">Stellenangebote</a><a href="#anzeige-einreichen">Anzeige aufgeben</a></nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div class="hero-inner">
+        <p class="eyebrow">DEIN JOB. DEINE MÖGLICHKEIT.</p>
+        <h1>Finde den Job, der zu dir passt.</h1>
+        <p>Entdecke Stellenangebote in ganz Deutschland – einfach suchen und direkt informieren.</p>
+        <div class="search-panel">
+          <label for="q">Was suchst du?</label>
+          <input id="q" type="search" placeholder="Beruf, Stichwort oder Unternehmen">
+          <label for="loc">Wo möchtest du arbeiten?</label>
+          <input id="loc" type="search" placeholder="Ort, Bundesland oder Remote">
+          <button class="btn primary" id="searchBtn" type="button">Stellenangebote suchen</button>
+        </div>
+      </div>
+    </section>
+    <section class="content-section" id="stellenangebote">
+      <div class="section-heading"><p class="eyebrow">AKTUELLE CHANCEN</p><h2>Stellenangebote</h2><p>Freigegebene Anzeigen auf JobRadar Deutschland.</p></div>
+      <div id="jobsList" class="jobs-grid"><p class="muted">Stellenangebote werden geladen …</p></div>
+    </section>
+    <section class="content-section submit-section" id="anzeige-einreichen">
+      <div class="section-heading"><p class="eyebrow">FÜR ARBEITGEBER</p><h2>Stellenanzeige kostenlos einreichen</h2><p>Reiche deine Anzeige ein. Nach einer kurzen Prüfung wird sie veröffentlicht.</p></div>
+      <form id="submitForm" class="submit-form">
+        <label>Titel der Stelle<input name="title" required maxlength="160" placeholder="z. B. Kundenberater (m/w/d)"></label>
+        <label>Unternehmen<input name="company" required maxlength="160" placeholder="Unternehmensname"></label>
+        <label>Standort<input name="location" required maxlength="160" placeholder="z. B. Berlin oder Deutschlandweit"></label>
+        <label>Arbeitszeit
+          <select name="employment_type" required>
+            <option value="">Bitte auswählen</option><option value="FULL_TIME">Vollzeit</option><option value="PART_TIME">Teilzeit</option><option value="CONTRACT">Vertrag / Projekt</option><option value="INTERN">Praktikum</option><option value="TEMPORARY">Befristet</option><option value="OTHER">Minijob / Sonstiges</option>
+          </select>
+        </label>
+        <label>Kategorie<input name="category" maxlength="100" placeholder="z. B. Kundenservice"></label>
+        <label>Bewerbungslink (optional)<input name="apply_url" type="url" placeholder="https://"></label>
+        <label class="full">Stellenbeschreibung<textarea name="description" required rows="6" maxlength="12000" placeholder="Beschreibe Aufgaben, Anforderungen und Angebot …"></textarea></label>
+        <label class="full">Kontakt-E-Mail<input name="contact_email" type="email" required placeholder="name@unternehmen.de"></label>
+        <button class="btn primary" type="submit">Anzeige zur Prüfung einreichen</button>
+        <p id="submitMessage" class="form-message full" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+  <footer class="site-footer"><p>© <span id="year"></span> JobRadar Deutschland</p><nav><a href="/impressum.html">Impressum</a><a href="/datenschutz.html">Datenschutz</a><a href="/admin.html">Admin</a></nav></footer>
+</body>
+</html>
