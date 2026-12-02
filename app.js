@@ -4,3 +4,19 @@ async function loadJobs(){const q=$('#q').value.trim(),loc=$('#loc').value.trim(
 $('#searchBtn').addEventListener('click',loadJobs);$('#q').addEventListener('keydown',e=>{if(e.key==='Enter')loadJobs()});$('#loc').addEventListener('keydown',e=>{if(e.key==='Enter')loadJobs()});
 $('#submitForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,btn=f.querySelector('button[type=submit]'),msg=$('#submitMessage');btn.disabled=true;msg.textContent='Wird übermittelt …';try{const body=Object.fromEntries(new FormData(f).entries());const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw Error(d.error||'Übermittlung fehlgeschlagen');f.reset();msg.textContent='Vielen Dank! Deine Anzeige wurde eingereicht und wird nach Prüfung freigeschaltet.'}catch(err){msg.textContent=err.message}finally{btn.disabled=false}});
 $('#year').textContent=new Date().getFullYear();loadJobs();
+
+
+// Gesamtbesuche zählen und im Footer anzeigen
+async function loadVisitorCount(){
+  const target=document.querySelector('#visitorCount');
+  if(!target)return;
+  try{
+    const response=await fetch('/api/visitors',{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'Fehler');
+    target.textContent=Number(data.total_visits).toLocaleString('de-DE');
+  }catch(error){
+    target.textContent='—';
+  }
+}
+loadVisitorCount();
