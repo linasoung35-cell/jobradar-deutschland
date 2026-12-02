@@ -1,8 +1,9 @@
 import { json, signedCookie, cookie } from '../../_shared.js';
 
 export async function onRequestPost({ request, env }) {
-  if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
-    return json({ error: 'Admin-Zugang ist nicht eingerichtet.' }, 503);
+  const missing = ['ADMIN_PASSWORD', 'SESSION_SECRET'].filter((name) => !env[name]);
+  if (missing.length) {
+    return json({ error: 'Cloudflare stellt diese Variable(n) der Funktion nicht bereit: ' + missing.join(', ') + '. Bitte in der Production-Umgebung unter Variables and secrets eintragen.' }, 503);
   }
   const body = await request.json().catch(() => ({}));
   if (typeof body.password !== 'string' || body.password !== env.ADMIN_PASSWORD) {
