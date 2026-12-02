@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://DEINE-DOMAIN.example/sitemap.xml
+
+Sitemap: /sitemap.xml
