@@ -3,7 +3,7 @@ export async function onRequestGet({ env, request }) {
     "SELECT id, published_at FROM jobs WHERE status='approved' ORDER BY published_at DESC"
   ).all();
   const origin = new URL(request.url).origin;
-  const urls = [{ loc: origin + '/', lastmod: null }, ...results.map(job => ({
+  const urls = [{ loc: origin + '/', lastmod: null }, ...['online-angebotsbetreuung', 'verkaufsbetreuung-flexibel'].map(slug => ({ loc: origin + '/stellenangebot/' + slug, lastmod: '2026-12-03' })), ...results.map(job => ({
     loc: origin + '/stellenangebot/' + job.id,
     lastmod: job.published_at ? new Date(job.published_at.replace(' ', 'T') + (job.published_at.endsWith('Z') ? '' : 'Z')).toISOString().slice(0,10) : null
   }))];
