@@ -8,8 +8,8 @@ export async function onRequestGet({ params, env, request }) {
   const origin = new URL(request.url).origin;
   const url = origin + '/stellenangebot/' + job.id;
   const title = esc(job.title);
-  const seoTitle = job.title.length > 46
-    ? job.title.slice(0, 45).replace(/\s+\S*$/, '').trim() + '…'
+  const seoTitle = job.title.length > 40
+    ? job.title.slice(0, 39).replace(/\s+\S*$/, '').trim() + '…'
     : job.title;
   const pageTitle = esc(seoTitle + ' – JobRadar Deutschland');
   const company = esc(job.company);
