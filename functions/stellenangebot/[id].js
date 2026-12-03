@@ -8,12 +8,16 @@ export async function onRequestGet({ params, env, request }) {
   const origin = new URL(request.url).origin;
   const url = origin + '/stellenangebot/' + job.id;
   const title = esc(job.title);
+  const seoTitle = job.title.length > 46
+    ? job.title.slice(0, 45).replace(/\s+\S*$/, '').trim() + '…'
+    : job.title;
+  const pageTitle = esc(seoTitle + ' – JobRadar Deutschland');
   const company = esc(job.company);
   const location = esc(job.location);
   const description = esc(job.description);
   const type = esc(job.employment_type || 'Nicht angegeben');
   const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
-  const isRemote = /deutschlandweit|100\\s*%\\s*(homeoffice|remote)|vollständig von zu hause|vollstaendig von zu hause/i.test((job.location || '') + ' ' + (job.description || ''));
+  const isRemote = /deutschlandweit|100\s*%\s*(homeoffice|remote)|vollständig von zu hause|vollstaendig von zu hause/i.test((job.location || '') + ' ' + (job.description || ''));
   const schema = {
     '@context':'https://schema.org',
     '@type':'JobPosting',
@@ -32,7 +36,7 @@ export async function onRequestGet({ params, env, request }) {
   };
   return html(`<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${title} – JobRadar Deutschland</title><meta name="description" content="${description.slice(0,155)}">
+<title>${pageTitle}</title><meta name="description" content="${description.slice(0,155)}">
 <link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 <link rel="stylesheet" href="/style.css"></head><body>
 <header class="site-header"><a class="brand" href="/"><span class="brand-mark">JR</span><span>JobRadar <b>Deutschland</b></span></a><nav><a href="/">Alle Stellenangebote</a></nav></header>
