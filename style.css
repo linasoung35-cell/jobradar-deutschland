@@ -48,3 +48,5 @@ button:disabled{opacity:.6;cursor:wait}
 .job-card .job-card-actions a.btn.primary{background:var(--blue);color:#fff!important}
 .job-card .job-card-actions a.btn.primary:hover{background:#1946b5;color:#fff!important}
 .job-view-counter{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
+
+.job-view-count{margin:8px 0 0!important;font-size:12px!important;color:var(--muted)!important}
