@@ -37,3 +37,16 @@ $('#adminJobs').addEventListener('submit',async e=>{
 });
 $('#logoutBtn').addEventListener('click',async()=>{await fetch('/api/admin/logout',{method:'POST'});location.reload()});
 load();
+$('#adminApplications').addEventListener('click',async e=>{
+  const button=e.target.closest('button[data-delete-application]');
+  if(!button)return;
+  if(!confirm('Diese Bewerbung wirklich endgültig löschen?'))return;
+  button.disabled=true;
+  try{
+    await api('/api/admin/applications?id='+encodeURIComponent(button.dataset.deleteApplication),{method:'DELETE'});
+    await load();
+  }catch(error){
+    alert(error.message);
+    button.disabled=false;
+  }
+});
