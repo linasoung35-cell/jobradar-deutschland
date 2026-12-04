@@ -6,8 +6,15 @@ const SITE = 'https://jobradar-deutschland.pages.dev';
 export async function onRequestPost({request,env}) {
   if (!await isAdmin(request,env)) return json({error:'Nicht angemeldet.'},401);
   const b = await request.json().catch(()=>({}));
-  if (!Number.isInteger(b.id) || !['approve','reject','delete','edit'].includes(b.action)) {
+  if (!Number.isInteger(b.id) || !['approve','reject','delete','edit','refresh'].includes(b.action)) {
     return json({error:'Ungültige Aktion.'},400);
+  }
+
+  if (b.action === 'refresh') {
+    const result = await env.DB.prepare("UPDATE jobs SET published_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='approved'").bind(b.id).run();
+    if (!result.meta?.changes) return json({error:'Freigegebene Anzeige nicht gefunden.'},404);
+    await notifyIndexNow(SITE + '/stellenangebot/' + b.id, env);
+    return json({ok:true});
   }
 
   if (b.action === 'edit') {
