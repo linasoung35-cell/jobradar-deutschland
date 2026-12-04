@@ -40,3 +40,11 @@ button:disabled{opacity:.6;cursor:wait}
  .site-footer{align-items:flex-start;flex-direction:column}
  .content-section{padding:48px 20px}
 }
+
+
+/* Job cards: keep the blue application button legible and prevent overlap. */
+.job-card .job-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.job-card .job-card-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 18px;border-radius:9px;text-decoration:none}
+.job-card .job-card-actions a.btn.primary{background:var(--blue);color:#fff!important}
+.job-card .job-card-actions a.btn.primary:hover{background:#1946b5;color:#fff!important}
+.job-view-counter{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);color:var(--muted);font-size:13px}
