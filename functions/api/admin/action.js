@@ -11,7 +11,7 @@ export async function onRequestPost({request,env}) {
   }
 
   if (b.action === 'refresh') {
-    const result = await env.DB.prepare("UPDATE jobs SET published_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='approved'").bind(b.id).run();
+    const result = await env.DB.prepare("UPDATE jobs SET updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='approved'").bind(b.id).run();
     if (!result.meta?.changes) return json({error:'Freigegebene Anzeige nicht gefunden.'},404);
     await notifyIndexNow(SITE + '/stellenangebot/' + b.id, env);
     return json({ok:true});
