@@ -7,17 +7,6 @@ const staticJobs = [
 ];
 export async function onRequest(context) {
   const url = new URL(context.request.url);
-  if (url.pathname === '/api/visitor-count' && context.request.method === 'GET') {
-    const page = url.searchParams.get('page');
-    const json = (data, status = 200) => new Response(JSON.stringify(data), {status, headers: {'content-type':'application/json; charset=utf-8','cache-control':'no-store'}});
-    if (!['online-angebotsbetreuung','verkaufsbetreuung-flexibel'].includes(page)) return json({error:'Ungültige Anzeige.'},400);
-    if (!context.env.DB) return json({error:'Datenbankbindung DB fehlt.'},503);
-    try {
-      await context.env.DB.prepare("CREATE TABLE IF NOT EXISTS job_page_views (page_key TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)").run();
-      const row = await context.env.DB.prepare("INSERT INTO job_page_views (page_key,views) VALUES (?,1) ON CONFLICT(page_key) DO UPDATE SET views=views+1 RETURNING views").bind(page).first();
-      return json({count:row?.views||0});
-    } catch (error) { return json({error:'Zähler derzeit nicht verfügbar.'},503); }
-  }
   const response = await context.next();
   if (url.pathname !== '/' || !response.ok) return response;
   const items = staticJobs.map(job => '<li><a href="' + job.url + '">' + esc(job.title) + '</a></li>');
@@ -25,7 +14,7 @@ export async function onRequest(context) {
     try {
       const { results = [] } = await context.env.DB.prepare("SELECT id, title, company, location FROM jobs WHERE status = 'approved' ORDER BY published_at DESC LIMIT 100").all();
       for (const job of results) {
-        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ${esc(job.company)} · ${esc(job.location)}</li>');
+        items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.company) + ' · ' + esc(job.location) + '</li>');
       }
     } catch (error) {
       // Static listings remain available if the database is temporarily unavailable.
