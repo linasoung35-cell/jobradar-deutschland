@@ -21,7 +21,7 @@ $('#adminJobs').addEventListener('click',async e=>{
     try{const d=await api('/api/admin/jobs');const job=d.jobs.find(item=>String(item.id)===id);if(!job)throw Error('Anzeige nicht gefunden.');card.insertAdjacentHTML('beforeend',editForm(job));edit.disabled=true;}catch(err){alert(err.message)}
     return;
   }
-  if(e.target.closest('[data-cancel-edit]')){const form=e.target.closest('.job-edit-form');form.previousElementSibling?.removeAttribute('disabled');form.remove();return}
+  if(e.target.closest('[data-cancel-edit]')){const form=e.target.closest('.job-edit-form');const card=form.closest('.admin-item');card.querySelector('[data-edit-job]')?.removeAttribute('disabled');form.remove();return}
   const b=e.target.closest('button[data-action]');
   if(!b)return;
   if(b.dataset.action==='delete'&&!confirm('Diese Stellenanzeige wirklich endgültig löschen?'))return;
