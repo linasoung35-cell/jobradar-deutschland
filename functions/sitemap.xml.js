@@ -2,7 +2,7 @@ export async function onRequestGet({ env, request }) {
   const origin = new URL(request.url).origin;
   let results = [];
 
-  // Keep the sitemap valid and available if the database is temporarily unavailable.
+  // Keep the sitemap available even if D1 is temporarily unavailable.
   if (env.DB) {
     try {
       ({ results = [] } = await env.DB.prepare(
@@ -18,7 +18,7 @@ export async function onRequestGet({ env, request }) {
     origin + '/stellenangebot/online-angebotsbetreuung',
     origin + '/stellenangebot/verkaufsbetreuung-flexibel'
   ];
-  const entries = fixedUrls.map(loc => `<url><loc>${loc}</loc></url>`);
+  const entries = fixedUrls.map(loc => '<url><loc>' + loc + '</loc></url>');
 
   for (const job of results) {
     const id = Number(job.id);
@@ -26,12 +26,15 @@ export async function onRequestGet({ env, request }) {
     const rawDate = job.updated_at || job.published_at || '';
     const parsedDate = rawDate ? new Date(String(rawDate).replace(' ', 'T')) : null;
     const lastmod = parsedDate && !Number.isNaN(parsedDate.getTime())
-      ? `<lastmod>${parsedDate.toISOString().slice(0, 10)}</lastmod>`
+      ? '<lastmod>' + parsedDate.toISOString().slice(0, 10) + '</lastmod>'
       : '';
-    entries.push(`<url><loc>${origin}/stellenangebot/${id}</loc>${lastmod}</url>`);
+    entries.push('<url><loc>' + origin + '/stellenangebot/' + id + '</loc>' + lastmod + '</url>');
   }
 
-  const xml = `<?xml version="1.0" encoding="UTF-8"?>\\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\\n${entries.join('')}\\n</urlset>`;
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+    entries.join('') + '\n</urlset>';
+
   return new Response(xml, {
     status: 200,
     headers: {
