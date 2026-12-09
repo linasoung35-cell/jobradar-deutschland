@@ -1,5 +1,3 @@
-import { json } from './_shared.js';
-
 const xml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;'
 }[ch]));
@@ -13,13 +11,15 @@ export async function onRequestGet({ request, env }) {
     const origin = new URL(request.url).origin;
     const jobs = results.map(job => {
       const jobUrl = new URL('/stellenangebot/' + encodeURIComponent(job.id), origin).href;
-      const applyUrl = new URL('/bewerbung.html?stelle=' + encodeURIComponent(job.id), origin).href;
+      const defaultApplyUrl = new URL('/bewerbung.html?stelle=' + encodeURIComponent(job.id), origin).href;
+      const applyUrl = /^https?:\\/\\//i.test(String(job.apply_url || ''))
+        ? String(job.apply_url)
+        : defaultApplyUrl;
       const location = String(job.location || 'Deutschlandweit').trim();
       const hours = ({
         FULL_TIME: 'full-time',
         PART_TIME: 'part-time',
         CONTRACT: 'contract',
-        INPRAKTIKUM: 'internship',
         INTERN: 'internship',
         TEMPORARY: 'temporary',
         OTHER: 'other'
@@ -36,10 +36,10 @@ export async function onRequestGet({ request, env }) {
         '    <working_hours>' + xml(hours) + '</working_hours>',
         '    <apply_url>' + xml(applyUrl) + '</apply_url>',
         '  </job>'
-      ].join('\n');
+      ].join('\\n');
     });
 
-    const body = '<?xml version="1.0" encoding="UTF-8"?>\n<jobs>\n' + jobs.join('\n') + '\n</jobs>';
+    const body = '<?xml version="1.0" encoding="UTF-8"?>\\n<jobs>\\n' + jobs.join('\\n') + '\\n</jobs>';
     return new Response(body, {
       status: 200,
       headers: {
@@ -49,6 +49,9 @@ export async function onRequestGet({ request, env }) {
       }
     });
   } catch (error) {
-    return json({ error: 'Job-Feed derzeit nicht verfügbar' }, 503);
+    return new Response(JSON.stringify({ error: 'Job-Feed derzeit nicht verfügbar' }), {
+      status: 503,
+      headers: { 'Content-Type': 'application/json; charset=utf-8' }
+    });
   }
 }
