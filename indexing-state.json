@@ -1,1 +1,22 @@
-{}
+{
+  "2": {
+    "url": "https://jobradar-deutschland.pages.dev/stellenangebot/2",
+    "fingerprint": "7f5ce009ce88b8f93424381be6d1edc7ebaab49269968cb1dc830d13d1c60a61",
+    "active": true
+  },
+  "3": {
+    "url": "https://jobradar-deutschland.pages.dev/stellenangebot/3",
+    "fingerprint": "54c6314c460f273dc7ef95879df7b18d87757c3019c8d203edbc73cc9227c23e",
+    "active": true
+  },
+  "4": {
+    "url": "https://jobradar-deutschland.pages.dev/stellenangebot/4",
+    "fingerprint": "a9eb55efafe474fa7905c693e76028f4a47f7afe70a21088a5d93e298f775bb5",
+    "active": true
+  },
+  "5": {
+    "url": "https://jobradar-deutschland.pages.dev/stellenangebot/5",
+    "fingerprint": "b7ce17492fe9687ba223c1b766a5e462a744770af32801b51355406490e3abee",
+    "active": true
+  }
+}
