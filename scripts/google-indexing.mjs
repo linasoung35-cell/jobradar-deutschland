@@ -37,7 +37,7 @@ if (!sitemapResponse.ok) throw new Error(`JobRadar sitemap returned HTTP ${sitem
 const sitemapXml = await sitemapResponse.text();
 const jobsById = new Map(payload.jobs.map(job => [String(job?.id ?? "").trim(), job]));
 let sitemapOnly = 0;
-for (const match of sitemapXml.matchAll(/<loc>\\s*(https?:[^<]+?)\\s*<\\/loc>/gi)) {
+for (const match of sitemapXml.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc>/gi)) {
   let parsed;
   try { parsed = new URL(match[1]); } catch { continue; }
   if (parsed.origin !== BASE || !parsed.pathname.startsWith("/stellenangebot/")) continue;
