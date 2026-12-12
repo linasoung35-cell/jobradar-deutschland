@@ -15,8 +15,10 @@ export async function onRequestGet({ params, env, request }) {
   const company = 'Lina Online Shop';
   const location = esc(job.location);
   const description = esc(job.description);
-  const type = esc(job.employment_type || 'Nicht angegeben');
-  const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : new Date().toISOString().slice(0,10);
+  const isContractor = /freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([job.title,job.description].join(' '));
+  const employmentType = isContractor ? 'CONTRACTOR' : (job.employment_type || 'OTHER');
+  const type = esc(employmentType);
+  const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : null;
   const modifiedDate = job.updated_at ? new Date(String(job.updated_at).replace(' ','T') + (String(job.updated_at).endsWith('Z') ? '' : 'Z')) : null;
   const dateModified = modifiedDate && !Number.isNaN(modifiedDate.getTime()) ? modifiedDate.toISOString().slice(0,10) : null;
   const isRemote = /deutschlandweit|100\s*%\s*(homeoffice|remote)|vollständig von zu hause|vollstaendig von zu hause/i.test((job.location || '') + ' ' + (job.description || ''));
@@ -25,9 +27,9 @@ export async function onRequestGet({ params, env, request }) {
     '@type':'JobPosting',
     title:job.title,
     description:job.description,
-    datePosted:date,
+    ...(date ? {datePosted:date} : {}),
     ...(dateModified ? {dateModified} : {}),
-    employmentType:/freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([job.title,job.description].join(' ')) ? 'CONTRACTOR' : job.employment_type || undefined,
+    employmentType,
     hiringOrganization:{'@type':'Organization',name:'Lina Online Shop'},
     ...(isRemote ? {
       jobLocationType:'TELECOMMUTE',
