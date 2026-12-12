@@ -30,13 +30,36 @@ if (!response.ok) throw new Error(`JobRadar API returned HTTP ${response.status}
 const payload = await response.json();
 if (!Array.isArray(payload.jobs)) throw new Error("JobRadar API response did not contain a jobs array.");
 
+// The public sitemap is the complete URL inventory. Supplement API records with
+// any live listing pages that are not returned by the current jobs API.
+const sitemapResponse = await fetch(BASE + "/sitemap.xml");
+if (!sitemapResponse.ok) throw new Error(`JobRadar sitemap returned HTTP ${sitemapResponse.status}`);
+const sitemapXml = await sitemapResponse.text();
+const jobsById = new Map(payload.jobs.map(job => [String(job?.id ?? "").trim(), job]));
+let sitemapOnly = 0;
+for (const match of sitemapXml.matchAll(/<loc>\\s*(https?:[^<]+?)\\s*<\\/loc>/gi)) {
+  let parsed;
+  try { parsed = new URL(match[1]); } catch { continue; }
+  if (parsed.origin !== BASE || !parsed.pathname.startsWith("/stellenangebot/")) continue;
+  const segment = parsed.pathname.slice("/stellenangebot/".length);
+  if (!segment || segment.includes("/")) continue;
+  let id;
+  try { id = decodeURIComponent(segment); } catch { continue; }
+  if (!jobsById.has(id)) {
+    jobsById.set(id, { id, title: id, description: "", company: "", location: "" });
+    sitemapOnly++;
+  }
+}
+const allJobs = [...jobsById.values()];
+console.log(`JobRadar URL inventory: ${payload.jobs.length} API jobs + ${sitemapOnly} sitemap-only listing pages.`);
+
 let previous = {};
 try { previous = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch {}
 const next = {};
 const activeUrls = new Set();
 
 let updated = 0, unchanged = 0, deleted = 0, failed = 0;
-for (const job of payload.jobs) {
+for (const job of allJobs) {
   // JobRadar contains both numeric IDs and slug-based listing IDs.
   // Keep the API's actual path segment instead of coercing slugs to Number.
   const id = String(job?.id ?? "").trim();
@@ -92,5 +115,5 @@ for (const [id, old] of Object.entries(previous)) {
 }
 
 await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\\n");
-console.log(`Finished. API jobs: ${payload.jobs.length}; accepted update notifications: ${updated}; accepted delete notifications: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
+console.log(`Finished. Listing URLs: ${allJobs.length}; accepted update notifications: ${updated}; accepted delete notifications: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
 if (failed > 0) process.exitCode = 1;
