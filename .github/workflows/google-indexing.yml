@@ -37,6 +37,8 @@ jobs:
           access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/siteverification
       - name: Install Google authentication library
         run: npm install --no-save google-auth-library
+      - name: Generate Google Search Console verification token
+        run: node scripts/get-site-verification-token.mjs
       - name: Notify Google about approved JobRadar listings
         run: node scripts/google-indexing.mjs
       - name: Save indexing state
