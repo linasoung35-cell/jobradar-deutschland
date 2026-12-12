@@ -35,11 +35,16 @@ try { previous = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch {}
 const next = {};
 const activeUrls = new Set();
 
-let updated = 0, unchanged = 0, deleted = 0;
+let updated = 0, unchanged = 0, deleted = 0, failed = 0;
 for (const job of payload.jobs) {
-  const id = Number(job.id);
-  if (!Number.isSafeInteger(id) || id <= 0) continue;
-  const url = `${BASE}/stellenangebot/${id}`;
+  // JobRadar contains both numeric IDs and slug-based listing IDs.
+  // Keep the API's actual path segment instead of coercing slugs to Number.
+  const id = String(job?.id ?? "").trim();
+  if (!id || !/^[A-Za-z0-9_-]+$/.test(id)) {
+    console.warn("Skipping job with missing or unsafe listing ID.");
+    continue;
+  }
+  const url = `${BASE}/stellenangebot/${encodeURIComponent(id)}`;
   activeUrls.add(url);
   const fingerprint = createHash("sha256").update(JSON.stringify({
     title: job.title ?? "",
@@ -51,20 +56,21 @@ for (const job of payload.jobs) {
     published_at: job.published_at ?? ""
   })).digest("hex");
 
-  if (previous[String(id)]?.active && previous[String(id)]?.fingerprint === fingerprint) {
-    next[String(id)] = { url, fingerprint, active: true };
+  if (previous[id]?.active && previous[id]?.fingerprint === fingerprint) {
+    next[id] = { url, fingerprint, active: true };
     unchanged++;
     continue;
   }
 
   try {
     await googleNotify(url, "URL_UPDATED");
-    next[String(id)] = { url, fingerprint, active: true };
+    next[id] = { url, fingerprint, active: true };
     updated++;
-    console.log(`Google notified: URL_UPDATED ${url}`);
+    console.log(`Google accepted notification: URL_UPDATED ${url}`);
   } catch (error) {
+    failed++;
     console.error(`Google notification failed for ${url}: ${error.message}`);
-    if (previous[String(id)]) next[String(id)] = previous[String(id)];
+    if (previous[id]) next[id] = previous[id];
   }
 }
 
@@ -74,8 +80,9 @@ for (const [id, old] of Object.entries(previous)) {
       await googleNotify(old.url, "URL_DELETED");
       next[id] = { ...old, active: false };
       deleted++;
-      console.log(`Google notified: URL_DELETED ${old.url}`);
+      console.log(`Google accepted notification: URL_DELETED ${old.url}`);
     } catch (error) {
+      failed++;
       console.error(`Google deletion notification failed for ${old.url}: ${error.message}`);
       next[id] = old;
     }
@@ -84,5 +91,6 @@ for (const [id, old] of Object.entries(previous)) {
   }
 }
 
-await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
-console.log(`Finished. Approved jobs: ${payload.jobs.length}; updated notifications: ${updated}; deleted notifications: ${deleted}; unchanged: ${unchanged}.`);
+await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\\n");
+console.log(`Finished. API jobs: ${payload.jobs.length}; accepted update notifications: ${updated}; accepted delete notifications: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
+if (failed > 0) process.exitCode = 1;
