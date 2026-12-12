@@ -28,7 +28,7 @@ export async function onRequestGet({ params, env, request }) {
     datePosted:date,
     ...(dateModified ? {dateModified} : {}),
     employmentType:job.employment_type || undefined,
-    hiringOrganization:{'@type':'Organization',name:job.company},
+    hiringOrganization:{'@type':'Organization',name:'Lina Online Shop'},
     ...(isRemote ? {
       jobLocationType:'TELECOMMUTE',
       applicantLocationRequirements:{'@type':'Country',name:'Germany'}
