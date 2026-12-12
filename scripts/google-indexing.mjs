@@ -5,14 +5,13 @@ import { GoogleAuth } from "google-auth-library";
 const BASE = "https://jobradar-deutschland.pages.dev";
 const JOBS_API = BASE + "/api/jobs";
 const STATE_PATH = "indexing-state.json";
-const credentialsText = process.env.GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON;
-
-if (!credentialsText) throw new Error("Missing GitHub secret GOOGLE_INDEXING_SERVICE_ACCOUNT_JSON.");
-
-const credentials = JSON.parse(credentialsText);
+// GitHub Actions authenticates through Workload Identity Federation (OIDC).
 const auth = new GoogleAuth({
-  credentials,
-  scopes: ["https://www.googleapis.com/auth/indexing"]
+  scopes: [
+    "https://www.googleapis.com/auth/cloud-platform",
+    "https://www.googleapis.com/auth/indexing",
+    "https://www.googleapis.com/auth/siteverification"
+  ]
 });
 const client = await auth.getClient();
 
