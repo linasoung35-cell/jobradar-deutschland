@@ -27,7 +27,7 @@ export async function onRequestGet({ params, env, request }) {
     description:job.description,
     datePosted:date,
     ...(dateModified ? {dateModified} : {}),
-    employmentType:job.employment_type || undefined,
+    employmentType:/freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([job.title,job.description].join(' ')) ? 'CONTRACTOR' : job.employment_type || undefined,
     hiringOrganization:{'@type':'Organization',name:'Lina Online Shop'},
     ...(isRemote ? {
       jobLocationType:'TELECOMMUTE',
