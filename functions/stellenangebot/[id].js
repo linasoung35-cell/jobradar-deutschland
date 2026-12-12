@@ -12,7 +12,7 @@ export async function onRequestGet({ params, env, request }) {
     ? job.title.slice(0, 39).replace(/\s+\S*$/, '').trim() + '…'
     : job.title;
   const pageTitle = esc(seoTitle + ' – JobRadar Deutschland');
-  const company = esc(job.company);
+  const company = 'Lina Online Shop';
   const location = esc(job.location);
   const description = esc(job.description);
   const type = esc(job.employment_type || 'Nicht angegeben');
