@@ -18,5 +18,15 @@
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/5",
     "fingerprint": "b7ce17492fe9687ba223c1b766a5e462a744770af32801b51355406490e3abee",
     "active": true
+  },
+  "online-angebotsbetreuung": {
+    "url": "https://jobradar-deutschland.pages.dev/stellenangebot/online-angebotsbetreuung",
+    "fingerprint": "614edfe4fcfee694e0a8793581de5c07bdc1db6a02b23f8e8bfea9cebe07f692",
+    "active": true
+  },
+  "verkaufsbetreuung-flexibel": {
+    "url": "https://jobradar-deutschland.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
+    "fingerprint": "61a122f7bffd5f3d47c51605b3e9cc0f82c438c941b7509923e9070ae0b375fa",
+    "active": true
   }
 }\n
