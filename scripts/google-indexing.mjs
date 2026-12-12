@@ -24,7 +24,7 @@ const resourcesResponse = await client.request({
 const resources = resourcesResponse.data?.items || [];
 const ownedSite = resources.find(resource =>
   resource.site?.type === "SITE" &&
-  String(resource.site?.identifier || "").replace(/\\/+$/, "") === BASE
+  String(resource.site?.identifier || "").replace(/\/+$/, "") === BASE
 );
 if (!ownedSite?.owners?.includes(serviceAccount)) {
   const token = (await readFile("google-site-verification-meta-token.txt", "utf8")).trim();
