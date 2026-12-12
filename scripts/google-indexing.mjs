@@ -14,6 +14,45 @@ const auth = new GoogleAuth({
   ]
 });
 const client = await auth.getClient();
+const SITE = `${BASE}/`;
+const identity = await auth.getCredentials();
+const serviceAccount = identity.client_email;
+const resourcesResponse = await client.request({
+  url: "https://www.googleapis.com/siteVerification/v1/webResource",
+  method: "GET"
+});
+const resources = resourcesResponse.data?.items || [];
+const ownedSite = resources.find(resource =>
+  resource.site?.type === "SITE" &&
+  String(resource.site?.identifier || "").replace(/\\/+$/, "") === BASE
+);
+if (!ownedSite?.owners?.includes(serviceAccount)) {
+  const token = (await readFile("google-site-verification-meta-token.txt", "utf8")).trim();
+  let tokenPublished = false;
+  for (let attempt = 0; attempt < 60; attempt++) {
+    try {
+      const homepage = await fetch(BASE + "/", { cache: "no-store" });
+      const html = homepage.ok ? await homepage.text() : "";
+      if (html.includes(`name="google-site-verification" content="${token}"`)) {
+        tokenPublished = true;
+        break;
+      }
+    } catch {}
+    await new Promise(resolve => setTimeout(resolve, 5000));
+  }
+  if (!tokenPublished) throw new Error("Google META verification token is not publicly visible on the JobRadar homepage.");
+  const verified = await client.request({
+    url: "https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=META",
+    method: "POST",
+    data: { site: { type: "SITE", identifier: SITE } }
+  });
+  if (!verified.data?.owners?.includes(serviceAccount)) {
+    throw new Error("Google Site Verification API did not confirm the indexing service account as an owner.");
+  }
+  console.log("Google Search Console ownership verified for: " + serviceAccount);
+} else {
+  console.log("Google Search Console ownership already verified for: " + serviceAccount);
+}
 
 async function googleNotify(url, type) {
   await client.request({
