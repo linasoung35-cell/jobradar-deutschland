@@ -56,6 +56,8 @@ if (!ownedSite?.owners?.includes(serviceAccount)) {
 
 // Verify the Homeoffice-Teilzeit property with its published Google file token.
 const HOME_OFFICE_SITE = "https://homeoffice-teilzeit.pages.dev";
+let homeOfficeReady = false;
+try {
 const homeOfficeTokenResponse = await client.request({
   url: "https://www.googleapis.com/siteVerification/v1/token",
   method: "POST",
@@ -97,6 +99,10 @@ if (!homeOfficeResource?.owners?.includes(serviceAccount)) {
 } else {
   console.log("Google Search Console ownership already verified for Homeoffice-Teilzeit.");
 }
+homeOfficeReady = true;
+} catch (error) {
+  console.error("Homeoffice-Teilzeit indexing is temporarily skipped:", error.message);
+}
 
 async function googleNotify(url, type) {
   await client.request({
@@ -135,6 +141,7 @@ for (const match of sitemapXml.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc>/gi)) 
 const allJobs = [...jobsById.values()];
 
 // Include every individual Homeoffice-Teilzeit JobPosting URL from its sitemap.
+if (homeOfficeReady) {
 const homeOfficeSitemapResponse = await fetch(`${HOME_OFFICE_SITE}/sitemap.xml`, { cache: "no-store" });
 if (!homeOfficeSitemapResponse.ok) throw new Error(`Homeoffice sitemap returned HTTP ${homeOfficeSitemapResponse.status}`);
 const homeOfficeSitemap = await homeOfficeSitemapResponse.text();
@@ -150,6 +157,7 @@ for (const match of homeOfficeSitemap.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc
   }
   const id = decodeURIComponent(parsed.pathname.slice("/stellenangebot/".length));
   allJobs.push({ id: `homeoffice-${id}`, url: parsed.href, fingerprint: createHash("sha256").update(pageHtml).digest("hex"), title: id, description: "" });
+}
 }
 
 console.log(`JobRadar URL inventory: ${payload.jobs.length} API jobs + ${sitemapOnly} sitemap-only listing pages.`);
