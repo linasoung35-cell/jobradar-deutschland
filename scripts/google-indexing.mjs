@@ -56,10 +56,18 @@ if (!ownedSite?.owners?.includes(serviceAccount)) {
 
 // Verify the Homeoffice-Teilzeit property with its published Google file token.
 const HOME_OFFICE_SITE = "https://homeoffice-teilzeit.pages.dev";
-const homeOfficeVerificationFile = "googlea3d7b333e564616d.html";
+const homeOfficeTokenResponse = await client.request({
+  url: "https://www.googleapis.com/siteVerification/v1/token",
+  method: "POST",
+  data: { site: { type: "SITE", identifier: `${HOME_OFFICE_SITE}/` }, verificationMethod: "FILE" }
+});
+const homeOfficeVerificationFile = homeOfficeTokenResponse.data?.token;
+if (!homeOfficeVerificationFile || !/^google[A-Za-z0-9]+\\.html$/.test(homeOfficeVerificationFile)) {
+  throw new Error("Google did not return a valid Homeoffice verification filename.");
+}
 const homeOfficeVerification = await fetch(`${HOME_OFFICE_SITE}/${homeOfficeVerificationFile}`, { cache: "no-store" });
 if (!homeOfficeVerification.ok || (await homeOfficeVerification.text()).trim() !== `google-site-verification: ${homeOfficeVerificationFile}`) {
-  throw new Error("Homeoffice-Teilzeit Google verification file is not publicly available.");
+  throw new Error(`Homeoffice-Teilzeit needs the Google verification file ${homeOfficeVerificationFile} with content: google-site-verification: ${homeOfficeVerificationFile}`);
 }
 const homeOfficeResource = resources.find(resource =>
   resource.site?.type === "SITE" &&
