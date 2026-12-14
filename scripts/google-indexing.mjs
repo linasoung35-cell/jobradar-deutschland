@@ -66,9 +66,19 @@ console.log("Google returned Homeoffice verification token:", JSON.stringify(hom
 if (!homeOfficeVerificationFile || !homeOfficeVerificationFile.startsWith("google") || !homeOfficeVerificationFile.endsWith(".html")) {
   throw new Error("Google did not return a valid Homeoffice verification filename.");
 }
-const homeOfficeVerification = await fetch(`${HOME_OFFICE_SITE}/${homeOfficeVerificationFile}`, { cache: "no-store" });
-if (!homeOfficeVerification.ok || (await homeOfficeVerification.text()).trim() !== `google-site-verification: ${homeOfficeVerificationFile}`) {
-  throw new Error(`Homeoffice-Teilzeit needs the Google verification file ${homeOfficeVerificationFile} with content: google-site-verification: ${homeOfficeVerificationFile}`);
+let homeOfficeTokenPublished = false;
+for (let attempt = 0; attempt < 60; attempt++) {
+  try {
+    const verification = await fetch(`${HOME_OFFICE_SITE}/${homeOfficeVerificationFile}`, { cache: "no-store" });
+    if (verification.ok && (await verification.text()).trim() === `google-site-verification: ${homeOfficeVerificationFile}`) {
+      homeOfficeTokenPublished = true;
+      break;
+    }
+  } catch {}
+  await new Promise(resolve => setTimeout(resolve, 5000));
+}
+if (!homeOfficeTokenPublished) {
+  throw new Error(`Homeoffice-Teilzeit verification file is not publicly available: ${homeOfficeVerificationFile}`);
 }
 const homeOfficeResource = resources.find(resource =>
   resource.site?.type === "SITE" &&
