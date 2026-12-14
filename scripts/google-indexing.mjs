@@ -61,7 +61,8 @@ const homeOfficeTokenResponse = await client.request({
   method: "POST",
   data: { site: { type: "SITE", identifier: `${HOME_OFFICE_SITE}/` }, verificationMethod: "FILE" }
 });
-const homeOfficeVerificationFile = homeOfficeTokenResponse.data?.token;
+const homeOfficeVerificationFile = String(homeOfficeTokenResponse.data?.token || "").trim();
+console.log("Google returned Homeoffice verification token:", JSON.stringify(homeOfficeVerificationFile));
 if (!homeOfficeVerificationFile || !homeOfficeVerificationFile.startsWith("google") || !homeOfficeVerificationFile.endsWith(".html")) {
   throw new Error("Google did not return a valid Homeoffice verification filename.");
 }
