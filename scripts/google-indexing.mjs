@@ -10,7 +10,8 @@ const auth = new GoogleAuth({
   scopes: [
     "https://www.googleapis.com/auth/cloud-platform",
     "https://www.googleapis.com/auth/indexing",
-    "https://www.googleapis.com/auth/siteverification"
+    "https://www.googleapis.com/auth/siteverification",
+    "https://www.googleapis.com/auth/webmasters.readonly"
   ]
 });
 const client = await auth.getClient();
@@ -228,5 +229,28 @@ for (const [id, old] of Object.entries(previous)) {
 }
 
 await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
+// Read Google's current index status for every submitted listing where the URL Inspection API is available.
+let inspected = 0;
+for (const job of allJobs) {
+  const id = String(job?.id ?? "").trim();
+  if (!id) continue;
+  const url = job.url || `${BASE}/stellenangebot/${encodeURIComponent(id)}`;
+  const siteUrl = url.startsWith(HOME_OFFICE_SITE + "/") ? `${HOME_OFFICE_SITE}/` : `${BASE}/`;
+  try {
+    const result = await client.request({
+      url: "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
+      method: "POST",
+      data: { inspectionUrl: url, siteUrl }
+    });
+    const status = result.data?.inspectionResult?.indexStatusResult || {};
+    console.log(`Google index status: ${url} | ${status.verdict || "unknown"} | ${status.coverageState || "no coverage state"} | last crawl: ${status.lastCrawlTime || "not available"}`);
+    inspected++;
+  } catch (error) {
+    console.error("Google URL Inspection API unavailable:", error.message);
+    break;
+  }
+}
+console.log(`Google URL Inspection results: ${inspected} of ${allJobs.length} listing URLs.`);
+
 console.log(`Finished. Listing URLs: ${allJobs.length}; accepted update notifications: ${updated}; accepted delete notifications: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
 if (failed > 0) process.exitCode = 1;
