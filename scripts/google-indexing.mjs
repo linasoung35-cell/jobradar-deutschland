@@ -227,6 +227,6 @@ for (const [id, old] of Object.entries(previous)) {
   }
 }
 
-await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\\n");
+await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
 console.log(`Finished. Listing URLs: ${allJobs.length}; accepted update notifications: ${updated}; accepted delete notifications: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
 if (failed > 0) process.exitCode = 1;
