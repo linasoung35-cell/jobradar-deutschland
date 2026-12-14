@@ -54,6 +54,31 @@ if (!ownedSite?.owners?.includes(serviceAccount)) {
   console.log("Google Search Console ownership already verified for: " + serviceAccount);
 }
 
+// Verify the Homeoffice-Teilzeit property with its published Google file token.
+const HOME_OFFICE_SITE = "https://homeoffice-teilzeit.pages.dev";
+const homeOfficeVerificationFile = "googlea3d7b333e564616d.html";
+const homeOfficeVerification = await fetch(`${HOME_OFFICE_SITE}/${homeOfficeVerificationFile}`, { cache: "no-store" });
+if (!homeOfficeVerification.ok || (await homeOfficeVerification.text()).trim() !== `google-site-verification: ${homeOfficeVerificationFile}`) {
+  throw new Error("Homeoffice-Teilzeit Google verification file is not publicly available.");
+}
+const homeOfficeResource = resources.find(resource =>
+  resource.site?.type === "SITE" &&
+  new URL(resource.site?.identifier || "").origin === HOME_OFFICE_SITE
+);
+if (!homeOfficeResource?.owners?.includes(serviceAccount)) {
+  const verified = await client.request({
+    url: "https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE",
+    method: "POST",
+    data: { site: { type: "SITE", identifier: `${HOME_OFFICE_SITE}/` } }
+  });
+  if (!verified.data?.owners?.includes(serviceAccount)) {
+    throw new Error("JobRadar indexing service account could not verify Homeoffice-Teilzeit ownership.");
+  }
+  console.log("Google Search Console ownership verified for Homeoffice-Teilzeit.");
+} else {
+  console.log("Google Search Console ownership already verified for Homeoffice-Teilzeit.");
+}
+
 async function googleNotify(url, type) {
   await client.request({
     url: "https://indexing.googleapis.com/v3/urlNotifications:publish",
@@ -89,6 +114,25 @@ for (const match of sitemapXml.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc>/gi)) 
   }
 }
 const allJobs = [...jobsById.values()];
+
+// Include every individual Homeoffice-Teilzeit JobPosting URL from its sitemap.
+const homeOfficeSitemapResponse = await fetch(`${HOME_OFFICE_SITE}/sitemap.xml`, { cache: "no-store" });
+if (!homeOfficeSitemapResponse.ok) throw new Error(`Homeoffice sitemap returned HTTP ${homeOfficeSitemapResponse.status}`);
+const homeOfficeSitemap = await homeOfficeSitemapResponse.text();
+for (const match of homeOfficeSitemap.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc>/gi)) {
+  let parsed;
+  try { parsed = new URL(match[1]); } catch { continue; }
+  if (parsed.origin !== HOME_OFFICE_SITE || !parsed.pathname.startsWith("/stellenangebot/")) continue;
+  const pageResponse = await fetch(parsed.href, { cache: "no-store" });
+  if (!pageResponse.ok) throw new Error(`Homeoffice listing returned HTTP ${pageResponse.status}: ${parsed.href}`);
+  const pageHtml = await pageResponse.text();
+  if (!pageHtml.includes('"@type":"JobPosting"') && !pageHtml.includes('"@type": "JobPosting"')) {
+    throw new Error(`Homeoffice listing is missing JobPosting structured data: ${parsed.href}`);
+  }
+  const id = decodeURIComponent(parsed.pathname.slice("/stellenangebot/".length));
+  allJobs.push({ id: `homeoffice-${id}`, url: parsed.href, fingerprint: createHash("sha256").update(pageHtml).digest("hex"), title: id, description: "" });
+}
+
 console.log(`JobRadar URL inventory: ${payload.jobs.length} API jobs + ${sitemapOnly} sitemap-only listing pages.`);
 
 let previous = {};
@@ -105,9 +149,9 @@ for (const job of allJobs) {
     console.warn("Skipping job with missing or unsafe listing ID.");
     continue;
   }
-  const url = `${BASE}/stellenangebot/${encodeURIComponent(id)}`;
+  const url = job.url || `${BASE}/stellenangebot/${encodeURIComponent(id)}`;
   activeUrls.add(url);
-  const fingerprint = createHash("sha256").update(JSON.stringify({
+  const fingerprint = job.fingerprint || createHash("sha256").update(JSON.stringify({
     title: job.title ?? "",
     company: job.company ?? "",
     location: job.location ?? "",
