@@ -229,6 +229,18 @@ for (const [id, old] of Object.entries(previous)) {
 }
 
 await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
+// Enable the Search Console API if this project has permission; inspection remains optional.
+try {
+  await client.request({
+    url: "https://serviceusage.googleapis.com/v1/projects/809458929333/services/searchconsole.googleapis.com:enable",
+    method: "POST",
+    data: {}
+  });
+  console.log("Search Console API enable request accepted.");
+} catch (error) {
+  if (error.response?.status !== 409) console.error("Search Console API could not be enabled automatically:", error.message);
+}
+
 // Read Google's current index status for every submitted listing where the URL Inspection API is available.
 let inspected = 0;
 for (const job of allJobs) {
