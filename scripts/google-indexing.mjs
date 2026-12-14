@@ -142,6 +142,7 @@ const allJobs = [...jobsById.values()];
 
 // Include every individual Homeoffice-Teilzeit JobPosting URL from its sitemap.
 if (homeOfficeReady) {
+try {
 const homeOfficeSitemapResponse = await fetch(`${HOME_OFFICE_SITE}/sitemap.xml`, { cache: "no-store" });
 if (!homeOfficeSitemapResponse.ok) throw new Error(`Homeoffice sitemap returned HTTP ${homeOfficeSitemapResponse.status}`);
 const homeOfficeSitemap = await homeOfficeSitemapResponse.text();
@@ -157,6 +158,9 @@ for (const match of homeOfficeSitemap.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc
   }
   const id = decodeURIComponent(parsed.pathname.slice("/stellenangebot/".length));
   allJobs.push({ id: `homeoffice-${id}`, url: parsed.href, fingerprint: createHash("sha256").update(pageHtml).digest("hex"), title: id, description: "" });
+}
+} catch (error) {
+  console.error("Homeoffice sitemap indexing is temporarily skipped:", error.message);
 }
 }
 
