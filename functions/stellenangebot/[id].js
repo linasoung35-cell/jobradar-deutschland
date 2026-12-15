@@ -8,9 +8,10 @@ export async function onRequestGet({ params, env, request }) {
   const origin = new URL(request.url).origin;
   const url = origin + '/stellenangebot/' + job.id;
   const title = esc(job.title);
-  const seoTitle = job.title.length > 40
-    ? job.title.slice(0, 39).replace(/\s+\S*$/, '').trim() + '…'
+  const shortTitle = job.title.length > 27
+    ? job.title.slice(0, 27).replace(/\s+\S*$/, '').trim() + '…'
     : job.title;
+  const seoTitle = shortTitle + ' · Nr. ' + job.id;
   const pageTitle = esc(seoTitle + ' – JobRadar Deutschland');
   const company = 'Lina Online Shop';
   const location = esc(job.location);
