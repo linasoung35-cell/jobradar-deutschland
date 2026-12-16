@@ -3,7 +3,5 @@
   "include": [
     "/*"
   ],
-  "exclude": [
-    "/sitemap.xml"
-  ]
+  "exclude": []
 }
