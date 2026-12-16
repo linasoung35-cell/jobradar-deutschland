@@ -28,5 +28,45 @@
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
     "fingerprint": "61a122f7bffd5f3d47c51605b3e9cc0f82c438c941b7509923e9070ae0b375fa",
     "active": true
+  },
+  "homeoffice-online-verkauf-kundenbetreuung": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung",
+    "fingerprint": "92039657a744fdde90bce67a1c8ca2dbe8a2329aa7a914af674870c10cbab489",
+    "active": true
+  },
+  "homeoffice-online-angebotsbetreuung": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-angebotsbetreuung",
+    "fingerprint": "9c67e238d6c71b14d19aa5ad2f4fda4f92221e0537d778626f159e33fd72aa2c",
+    "active": true
+  },
+  "homeoffice-verkaufsbetreuung-flexibel": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
+    "fingerprint": "b07a1e46a3f3cb0d6ea0b20889aa9e118b348c8d95d23c3f2aa11df67eb12a0e",
+    "active": true
+  },
+  "homeoffice-9": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/9",
+    "fingerprint": "3fa69c24350534c3975b3d08c23650d626a3436017dcb20fd70372a83fba5f7f",
+    "active": true
+  },
+  "homeoffice-8": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/8",
+    "fingerprint": "c4309c2bab69848733e5cb299db3bf4b7ff12be8909d9e0dbc7a33af31a2b5dc",
+    "active": true
+  },
+  "homeoffice-7": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/7",
+    "fingerprint": "bdc7a320eb3c96fbd80f904b9842d0300805df4b561bde08d1315193d5536e8d",
+    "active": true
+  },
+  "homeoffice-6": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/6",
+    "fingerprint": "b08e942785b7dff5864d48e811bde33cdcdad0ffe863d008422c8e4dd55d3028",
+    "active": true
+  },
+  "homeoffice-2": {
+    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/2",
+    "fingerprint": "bfab2b545eebf7459e4bb41587704fb29247179fb6240a271ecb5cbee120938b",
+    "active": true
   }
 }
