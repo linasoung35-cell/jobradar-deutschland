@@ -48,3 +48,5 @@ jobs:
             git commit -m "Update indexing state"
             git push
           fi
+
+# Keep the hourly Google sync easy to retrigger after an indexing-state reset.
