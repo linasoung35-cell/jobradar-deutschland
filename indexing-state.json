@@ -28,50 +28,5 @@
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
     "fingerprint": "61a122f7bffd5f3d47c51605b3e9cc0f82c438c941b7509923e9070ae0b375fa",
     "active": true
-  },
-  "homeoffice-online-verkauf-kundenbetreuung": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung",
-    "fingerprint": "235106efad4e54b5b74f6fd5450569e3b473c612659569c1e0ce8a7c9770c455",
-    "active": true
-  },
-  "homeoffice-online-angebotsbetreuung": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-angebotsbetreuung",
-    "fingerprint": "38970afd306ba437ef12c28c4db7f07df12ad8b159b1922fa1f489ffc7a86349",
-    "active": true
-  },
-  "homeoffice-verkaufsbetreuung-flexibel": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
-    "fingerprint": "d33924a125f9d5b713f16920b61e3c78d152bc7db072336883b5fe97daf098f5",
-    "active": true
-  },
-  "homeoffice-9": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/9",
-    "fingerprint": "3c37a02323e6f5b625cd9ee45903e94b7b24952c2c9612a8207bb61da6c9839f",
-    "active": true
-  },
-  "homeoffice-8": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/8",
-    "fingerprint": "4dd216adfe2fb576751dfd8b78ec2f7fbaeae3b25581a00490394ead5becb31e",
-    "active": true
-  },
-  "homeoffice-7": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/7",
-    "fingerprint": "7e9b6946639e3e5e3f73375e0d05cd98f61ac5c9ab83675b32d42311b9737a06",
-    "active": true
-  },
-  "homeoffice-6": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/6",
-    "fingerprint": "87dc7e9946ee703741c170e1c2ff6c7dc57899949082aea07ebd437512971440",
-    "active": true
-  },
-  "homeoffice-5": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/5",
-    "fingerprint": "4aac56c24dc261133cf36c6a07538c6e0a5e0641e57577bd59f152509c3af078",
-    "active": true
-  },
-  "homeoffice-2": {
-    "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/2",
-    "fingerprint": "5bfaa6e87d4c4a0bfb7431843f247f354b63791e735848a9f299504e20416e35",
-    "active": true
   }
 }
