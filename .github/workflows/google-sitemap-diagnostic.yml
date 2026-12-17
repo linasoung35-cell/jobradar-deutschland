@@ -33,3 +33,5 @@ jobs:
         run: npm install --no-save google-auth-library
       - name: Read Google Search Console sitemap diagnostics
         run: node scripts/google-sitemap-diagnostic.mjs
+      - name: Inspect all six job URLs in Google Search Console
+        run: node scripts/google-url-inspection-diagnostic.mjs
