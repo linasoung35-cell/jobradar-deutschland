@@ -2,22 +2,22 @@
   "2": {
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/2",
     "fingerprint": "7f5ce009ce88b8f93424381be6d1edc7ebaab49269968cb1dc830d13d1c60a61",
-    "active": false
+    "active": true
   },
   "3": {
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/3",
     "fingerprint": "54c6314c460f273dc7ef95879df7b18d87757c3019c8d203edbc73cc9227c23e",
-    "active": false
+    "active": true
   },
   "4": {
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/4",
     "fingerprint": "a9eb55efafe474fa7905c693e76028f4a47f7afe70a21088a5d93e298f775bb5",
-    "active": false
+    "active": true
   },
   "5": {
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/5",
     "fingerprint": "b7ce17492fe9687ba223c1b766a5e462a744770af32801b51355406490e3abee",
-    "active": false
+    "active": true
   },
   "homeoffice-online-verkauf-kundenbetreuung": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/online-verkauf-kundenbetreuung",
@@ -51,7 +51,7 @@
   },
   "homeoffice-6": {
     "url": "https://homeoffice-teilzeit.pages.dev/stellenangebot/6",
-    "fingerprint": "a136947220f8f4f0dba2d82c9a9f6b6",
+    "fingerprint": "a136947220f8f4f6d271b66bb02c6433af6166d57d6106c76f09605e79c01659",
     "active": true
   },
   "homeoffice-2": {
@@ -62,11 +62,11 @@
   "online-angebotsbetreuung": {
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/online-angebotsbetreuung",
     "fingerprint": "614edfe4fcfee694e0a8793581de5c07bdc1db6a02b23f8e8bfea9cebe07f692",
-    "active": false
+    "active": true
   },
   "verkaufsbetreuung-flexibel": {
     "url": "https://jobradar-deutschland.pages.dev/stellenangebot/verkaufsbetreuung-flexibel",
     "fingerprint": "61a122f7bffd5f3d47c51605b3e9cc0f82c438c941b7509923e9070ae0b375fa",
-    "active": false
+    "active": true
   }
 }
