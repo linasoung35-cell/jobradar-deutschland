@@ -56,6 +56,25 @@ if (!ownedSite?.owners?.includes(serviceAccount)) {
   console.log("Google Search Console ownership already verified for: " + serviceAccount);
 }
 
+// Site Verification ownership and Search Console property registration are separate.
+// Ensure the verified JobRadar URL-prefix property is actually present in Search Console.
+const searchConsoleSites = await client.request({
+  url: "https://searchconsole.googleapis.com/webmasters/v3/sites",
+  method: "GET"
+});
+const registeredSites = searchConsoleSites.data?.siteEntry || [];
+const registeredJobRadar = registeredSites.find(entry => entry.siteUrl === SITE);
+if (!registeredJobRadar) {
+  await client.request({
+    url: `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}`,
+    method: "PUT"
+  });
+  console.log("Search Console property added for JobRadar: " + SITE);
+} else {
+  console.log("Search Console property already present for JobRadar: " +
+    registeredJobRadar.siteUrl + " (" + registeredJobRadar.permissionLevel + ")");
+}
+
 // Verify the Homeoffice-Teilzeit property with its published Google file token.
 const HOME_OFFICE_SITE = "https://homeoffice-teilzeit.pages.dev";
 let homeOfficeReady = false;
