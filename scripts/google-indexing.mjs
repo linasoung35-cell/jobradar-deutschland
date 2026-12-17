@@ -12,7 +12,7 @@ const auth = new GoogleAuth({
     "https://www.googleapis.com/auth/cloud-platform",
     "https://www.googleapis.com/auth/indexing",
     "https://www.googleapis.com/auth/siteverification",
-    "https://www.googleapis.com/auth/webmasters.readonly"
+    "https://www.googleapis.com/auth/webmasters"
   ]
 });
 const client = await auth.getClient();
