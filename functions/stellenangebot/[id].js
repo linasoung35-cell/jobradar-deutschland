@@ -5,8 +5,7 @@ export async function onRequestGet({ params, env, request }) {
   if (!Number.isInteger(id) || id < 1) return html('<h1>Stellenanzeige nicht gefunden</h1>', 404);
   const job = await env.DB.prepare("SELECT id,title,company,location,employment_type,category,description,apply_url,published_at,updated_at FROM jobs WHERE id=? AND status='approved'").bind(id).first();
   if (!job) return html('<!doctype html><html lang="de"><meta charset="utf-8"><title>Nicht gefunden – JobRadar Deutschland</title><h1>Stellenanzeige nicht gefunden</h1><p>Diese Anzeige ist nicht verfügbar.</p><a href="/">Zur Startseite</a></html>', 404);
-  const origin = new URL(request.url).origin;
-  const url = origin + '/stellenangebot/' + job.id;
+  const url = 'https://jobradar-deutschland.pages.dev/stellenangebot/' + job.id;
   const title = esc(job.title);
   const shortTitle = job.title.length > 27
     ? job.title.slice(0, 27).replace(/\s+\S*$/, '').trim() + '…'
