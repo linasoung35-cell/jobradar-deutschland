@@ -89,56 +89,6 @@ if (!["siteOwner", "siteFullUser"].includes(permission)) {
     "Expected siteOwner or siteFullUser; received: " + permission);
 }
 
-// Verify the Homeoffice-Teilzeit property with its published Google file token.
-const HOME_OFFICE_SITE = "https://homeoffice-teilzeit.pages.dev";
-let homeOfficeReady = false;
-try {
-const homeOfficeTokenResponse = await client.request({
-  url: "https://www.googleapis.com/siteVerification/v1/token",
-  method: "POST",
-  data: { site: { type: "SITE", identifier: `${HOME_OFFICE_SITE}/` }, verificationMethod: "FILE" }
-});
-const homeOfficeVerificationFile = String(homeOfficeTokenResponse.data?.token || "").trim();
-console.log("Google returned Homeoffice verification token:", JSON.stringify(homeOfficeVerificationFile));
-if (!homeOfficeVerificationFile || !homeOfficeVerificationFile.startsWith("google") || !homeOfficeVerificationFile.endsWith(".html")) {
-  throw new Error("Google did not return a valid Homeoffice verification filename.");
-}
-let homeOfficeTokenPublished = false;
-for (let attempt = 0; attempt < 60; attempt++) {
-  try {
-    const verification = await fetch(`${HOME_OFFICE_SITE}/${homeOfficeVerificationFile}`, { cache: "no-store" });
-    if (verification.ok && (await verification.text()).trim() === `google-site-verification: ${homeOfficeVerificationFile}`) {
-      homeOfficeTokenPublished = true;
-      break;
-    }
-  } catch {}
-  await new Promise(resolve => setTimeout(resolve, 5000));
-}
-if (!homeOfficeTokenPublished) {
-  throw new Error(`Homeoffice-Teilzeit verification file is not publicly available: ${homeOfficeVerificationFile}`);
-}
-const homeOfficeResource = resources.find(resource =>
-  resource.site?.type === "SITE" &&
-  new URL(resource.site?.identifier || "").origin === HOME_OFFICE_SITE
-);
-if (!homeOfficeResource?.owners?.includes(serviceAccount)) {
-  const verified = await client.request({
-    url: "https://www.googleapis.com/siteVerification/v1/webResource?verificationMethod=FILE",
-    method: "POST",
-    data: { site: { type: "SITE", identifier: `${HOME_OFFICE_SITE}/` } }
-  });
-  if (!verified.data?.owners?.includes(serviceAccount)) {
-    throw new Error("JobRadar indexing service account could not verify Homeoffice-Teilzeit ownership.");
-  }
-  console.log("Google Search Console ownership verified for Homeoffice-Teilzeit.");
-} else {
-  console.log("Google Search Console ownership already verified for Homeoffice-Teilzeit.");
-}
-homeOfficeReady = true;
-} catch (error) {
-  console.error("Homeoffice-Teilzeit indexing is temporarily skipped:", error.message);
-}
-
 async function googleNotify(url, type) {
   await client.request({
     url: "https://indexing.googleapis.com/v3/urlNotifications:publish",
@@ -175,35 +125,11 @@ for (const match of sitemapXml.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc>/gi)) 
 }
 const allJobs = [...jobsById.values()];
 
-// Include every individual Homeoffice-Teilzeit JobPosting URL from its sitemap.
-if (homeOfficeReady) {
-try {
-const homeOfficeSitemapResponse = await fetch(`${HOME_OFFICE_SITE}/sitemap.xml`, { cache: "no-store" });
-if (!homeOfficeSitemapResponse.ok) throw new Error(`Homeoffice sitemap returned HTTP ${homeOfficeSitemapResponse.status}`);
-const homeOfficeSitemap = await homeOfficeSitemapResponse.text();
-for (const match of homeOfficeSitemap.matchAll(/<loc>\s*(https?:[^<]+?)\s*<\/loc>/gi)) {
-  let parsed;
-  try { parsed = new URL(match[1]); } catch { continue; }
-  if (parsed.origin !== HOME_OFFICE_SITE || !parsed.pathname.startsWith("/stellenangebot/")) continue;
-  const pageResponse = await fetch(parsed.href, { cache: "no-store" });
-  if (!pageResponse.ok) throw new Error(`Homeoffice listing returned HTTP ${pageResponse.status}: ${parsed.href}`);
-  const pageHtml = await pageResponse.text();
-  if (!pageHtml.includes('"@type":"JobPosting"') && !pageHtml.includes('"@type": "JobPosting"')) {
-    throw new Error(`Homeoffice listing is missing JobPosting structured data: ${parsed.href}`);
-  }
-  const id = decodeURIComponent(parsed.pathname.slice("/stellenangebot/".length));
-  allJobs.push({ id: `homeoffice-${id}`, url: parsed.href, fingerprint: createHash("sha256").update(pageHtml).digest("hex"), title: id, description: "" });
-}
-} catch (error) {
-  console.error("Homeoffice sitemap indexing is temporarily skipped:", error.message);
-}
-}
-
 console.log(`JobRadar URL inventory: ${payload.jobs.length} API jobs + ${sitemapOnly} sitemap-only listing pages.`);
 
 let previous = {};
 try { previous = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch {}
-const next = {};
+const next = Object.fromEntries(Object.entries(previous).filter(([, old]) => !old.url?.startsWith(BASE + "/")));
 const activeUrls = new Set();
 
 let updated = 0, unchanged = 0, deleted = 0, failed = 0;
@@ -246,7 +172,7 @@ for (const job of allJobs) {
 }
 
 for (const [id, old] of Object.entries(previous)) {
-  if (old.active && old.url && !activeUrls.has(old.url)) {
+  if (old.active && old.url?.startsWith(BASE + "/") && !activeUrls.has(old.url)) {
     try {
       await googleNotify(old.url, "URL_DELETED");
       next[id] = { ...old, active: false };
@@ -271,7 +197,7 @@ for (const job of allJobs) {
   const id = String(job?.id ?? "").trim();
   if (!id) continue;
   const url = job.url || `${BASE}/stellenangebot/${encodeURIComponent(id)}`;
-  const siteUrl = url.startsWith(HOME_OFFICE_SITE + "/") ? `${HOME_OFFICE_SITE}/` : `${BASE}/`;
+  const siteUrl = SITE;
   try {
     const result = await client.request({
       url: "https://searchconsole.googleapis.com/v1/urlInspection/index:inspect",
