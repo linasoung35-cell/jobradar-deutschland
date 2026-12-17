@@ -1,8 +1,6 @@
 name: Diagnose JobRadar Google sitemap
 
 on:
-  schedule:
-    - cron: "*/5 * * * *"
   push:
     branches:
       - main
