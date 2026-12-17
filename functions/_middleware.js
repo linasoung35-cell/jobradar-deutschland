@@ -7,6 +7,9 @@ const staticJobs = [
 ];
 export async function onRequest(context) {
   const url = new URL(context.request.url);
+  if (context.request.method === 'GET' && (url.pathname === '/sitemap.xml' || url.pathname === '/robots.txt')) {
+    console.log(JSON.stringify({ type: 'crawler-request-audit', path: url.pathname, userAgent: context.request.headers.get('user-agent') || '', clientIP: context.request.headers.get('cf-connecting-ip') || '', timestamp: new Date().toISOString() }));
+  }
   const response = await context.next();
   if (url.pathname !== '/' || !response.ok) return response;
   const items = staticJobs.map(job => '<li><a href="' + job.url + '">' + esc(job.title) + '</a></li>');
