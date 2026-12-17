@@ -69,10 +69,24 @@ if (!registeredJobRadar) {
     url: `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}`,
     method: "PUT"
   });
-  console.log("Search Console property added for JobRadar: " + SITE);
+  console.log("Search Console property registration requested for JobRadar: " + SITE);
 } else {
   console.log("Search Console property already present for JobRadar: " +
     registeredJobRadar.siteUrl + " (" + registeredJobRadar.permissionLevel + ")");
+}
+// Re-read the property list after registration. URL Inspection requires an owner
+// or full-user permission; merely adding a property is not proof of access.
+const verifiedSitesResponse = await client.request({
+  url: "https://searchconsole.googleapis.com/webmasters/v3/sites",
+  method: "GET"
+});
+const verifiedJobRadar = (verifiedSitesResponse.data?.siteEntry || [])
+  .find(entry => entry.siteUrl === SITE);
+const permission = verifiedJobRadar?.permissionLevel || "missing";
+console.log("JobRadar Search Console permission for service account: " + permission);
+if (!["siteOwner", "siteFullUser"].includes(permission)) {
+  throw new Error("JobRadar Search Console permission is insufficient for URL Inspection. " +
+    "Expected siteOwner or siteFullUser; received: " + permission);
 }
 
 // Verify the Homeoffice-Teilzeit property with its published Google file token.
@@ -249,17 +263,7 @@ for (const [id, old] of Object.entries(previous)) {
 }
 
 await writeFile(STATE_PATH, JSON.stringify(next, null, 2) + "\n");
-// Enable the Search Console API if this project has permission; inspection remains optional.
-try {
-  await client.request({
-    url: "https://serviceusage.googleapis.com/v1/projects/809458929333/services/searchconsole.googleapis.com:enable",
-    method: "POST",
-    data: {}
-  });
-  console.log("Search Console API enable request accepted.");
-} catch (error) {
-  if (error.response?.status !== 409) console.error("Search Console API could not be enabled automatically:", error.message);
-}
+// Search Console API is managed in Google Cloud; do not attempt to enable it on every run.
 
 // Read Google's current index status for every submitted listing where the URL Inspection API is available.
 let inspected = 0;
