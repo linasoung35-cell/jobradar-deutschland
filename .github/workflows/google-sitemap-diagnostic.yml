@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "scripts/google-sitemap-diagnostic.mjs"
+      - "scripts/google-url-inspection-diagnostic.mjs"
       - ".github/workflows/google-sitemap-diagnostic.yml"
 
 permissions:
