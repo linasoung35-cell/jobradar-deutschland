@@ -46,8 +46,23 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add indexing-state.json
             git commit -m "Update indexing state"
-            git push
+
+            for attempt in 1 2 3; do
+              git fetch origin main
+              if ! git rebase origin/main; then
+                git rebase --abort || true
+                echo "Warning: indexing state changed concurrently; keeping remote state and allowing the Google notification job to succeed."
+                exit 0
+              fi
+              if git push origin HEAD:main; then
+                echo "Indexing state saved successfully."
+                exit 0
+              fi
+              echo "Push attempt $attempt failed; retrying against latest main."
+            done
+
+            echo "Warning: could not save indexing state after three attempts; Google notifications already completed."
           fi
 
 # Keep the hourly Google sync easy to retrigger after an indexing-state reset.
-# One-time retry: resend JobRadar URLs whose inspection still reports unknown.
+# Google URL_UPDATED acceptance is recorded separately from actual indexing status.
