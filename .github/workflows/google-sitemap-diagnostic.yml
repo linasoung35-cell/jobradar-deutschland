@@ -1,17 +1,15 @@
-name: Diagnose JobRadar Google sitemap
+name: Diagnose JobRadar crawler responses
 
 on:
   push:
     branches:
       - main
     paths:
-      - "scripts/google-sitemap-diagnostic.mjs"
-      - "scripts/google-url-inspection-diagnostic.mjs"
+      - "scripts/googlebot-response-diagnostic.mjs"
       - ".github/workflows/google-sitemap-diagnostic.yml"
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
   diagnose:
@@ -23,15 +21,5 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "24"
-      - name: Authenticate with Google using GitHub OIDC
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
-          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
-          access_token_scopes: https://www.googleapis.com/auth/webmasters
-      - name: Install Google authentication library
-        run: npm install --no-save google-auth-library
-      - name: Read Google Search Console sitemap diagnostics
-        run: node scripts/google-sitemap-diagnostic.mjs
-      - name: Inspect all six job URLs in Google Search Console
-        run: node scripts/google-url-inspection-diagnostic.mjs
+      - name: Compare live responses for browser and Googlebot User-Agents
+        run: node scripts/googlebot-response-diagnostic.mjs
