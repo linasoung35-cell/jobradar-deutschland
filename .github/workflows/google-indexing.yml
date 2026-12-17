@@ -1,12 +1,6 @@
 name: Sync JobRadar jobs with Google
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "scripts/google-indexing.mjs"
-      - ".github/workflows/google-indexing.yml"
   workflow_dispatch:
 
 permissions:
