@@ -7,8 +7,6 @@ on:
     paths:
       - "scripts/google-indexing.mjs"
       - ".github/workflows/google-indexing.yml"
-  schedule:
-    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -64,5 +62,5 @@ jobs:
             echo "Warning: could not save indexing state after three attempts; Google notifications already completed."
           fi
 
-# Keep the hourly Google sync easy to retrigger after an indexing-state reset.
-# Google URL_UPDATED acceptance is recorded separately from actual indexing status.
+# Manual runs remain available; automated notifications are intentionally disabled.
+# Google URL_UPDATED acceptance is not the same as actual indexing.
