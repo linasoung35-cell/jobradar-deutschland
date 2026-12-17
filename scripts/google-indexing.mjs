@@ -282,8 +282,9 @@ for (const job of allJobs) {
     console.log(`Google index status: ${url} | ${status.verdict || "unknown"} | ${status.coverageState || "no coverage state"} | last crawl: ${status.lastCrawlTime || "not available"}`);
     inspected++;
   } catch (error) {
-    console.error("Google URL Inspection API unavailable:", error.message);
-    break;
+    console.error(`Google URL Inspection failed for ${url} (property ${siteUrl}): ${error.message}`);
+    // One property's inspection failure must not hide results for other properties.
+    continue;
   }
 }
 console.log(`Google URL Inspection results: ${inspected} of ${allJobs.length} listing URLs.`);
