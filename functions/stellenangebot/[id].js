@@ -23,11 +23,12 @@ export async function onRequestGet({ params, env, request }) {
   const modifiedDate = job.updated_at ? new Date(String(job.updated_at).replace(' ','T') + (String(job.updated_at).endsWith('Z') ? '' : 'Z')) : null;
   const dateModified = modifiedDate && !Number.isNaN(modifiedDate.getTime()) ? modifiedDate.toISOString().slice(0,10) : null;
   const isRemote = /deutschlandweit|100\s*%\s*(homeoffice|remote)|vollständig von zu hause|vollstaendig von zu hause/i.test((job.location || '') + ' ' + (job.description || ''));
+  const schemaDescription = esc(job.description).split(/\n{2,}/).map(part => '<p>' + part.replace(/\r?\n/g, '<br>') + '</p>').join('');
   const schema = {
     '@context':'https://schema.org',
     '@type':'JobPosting',
     title:job.title,
-    description:job.description,
+    description:schemaDescription,
     ...(date ? {datePosted:date} : {}),
     ...(dateModified ? {dateModified} : {}),
     employmentType,
