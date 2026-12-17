@@ -26,7 +26,6 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Set up Node.js
-        uses: actions/setup-node@v4
         with:
           node-version: "24"
       - name: Authenticate with Google using GitHub OIDC
@@ -50,3 +49,4 @@ jobs:
           fi
 
 # Keep the hourly Google sync easy to retrigger after an indexing-state reset.
+# One-time retry: resend JobRadar URLs whose inspection still reports unknown.
