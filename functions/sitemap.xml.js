@@ -13,12 +13,9 @@ export async function onRequestGet({ env, request }) {
     }
   }
 
-  const fixedUrls = [
-    origin + '/',
-    origin + '/stellenangebot/online-angebotsbetreuung',
-    origin + '/stellenangebot/verkaufsbetreuung-flexibel'
-  ];
-  const entries = fixedUrls.map(loc => '<url><loc>' + loc + '</loc></url>');
+  // Only include URLs that have a matching route. Legacy text slugs return 404
+  // because the detail route accepts numeric database IDs only.
+  const entries = ['<url><loc>' + origin + '/</loc></url>'];
 
   for (const job of results) {
     const id = Number(job.id);
