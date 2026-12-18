@@ -15,7 +15,12 @@ export async function onRequestGet({ env, request }) {
 
   // Only include URLs that have a matching route. Legacy text slugs return 404
   // because the detail route accepts numeric database IDs only.
-  const entries = ['<url><loc>' + origin + '/</loc></url>'];
+  const entries = [
+    '<url><loc>' + origin + '/</loc></url>',
+    // These two legacy listings still have dedicated, live detail-page handlers.
+    '<url><loc>' + origin + '/stellenangebot/online-angebotsbetreuung</loc></url>',
+    '<url><loc>' + origin + '/stellenangebot/verkaufsbetreuung-flexibel</loc></url>'
+  ];
 
   for (const job of results) {
     const id = Number(job.id);
