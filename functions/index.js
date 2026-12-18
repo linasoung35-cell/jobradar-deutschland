@@ -1,7 +1,8 @@
 import { esc } from './_shared.js';
 
-export async function onRequestGet({ request, env }) {
-  const asset = await env.ASSETS.fetch(request);
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  const asset = await context.next();
   if (!asset.ok) return asset;
 
   let jobs = [];
