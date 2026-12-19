@@ -7,16 +7,13 @@ export async function onRequestGet({ params, env, request }) {
   if (!job) return html('<!doctype html><html lang="de"><meta charset="utf-8"><title>Nicht gefunden – JobRadar Deutschland</title><h1>Stellenanzeige nicht gefunden</h1><p>Diese Anzeige ist nicht verfügbar.</p><a href="/">Zur Startseite</a></html>', 404);
   const url = 'https://jobradar-deutschland.pages.dev/stellenangebot/' + job.id;
   const title = esc(job.title);
-  const shortTitle = job.title.length > 27
-    ? job.title.slice(0, 27).replace(/\s+\S*$/, '').trim() + '…'
-    : job.title;
-  const seoTitle = shortTitle + ' · Nr. ' + job.id;
-  const pageTitle = esc(seoTitle + ' – JobRadar Deutschland');
+  const pageTitle = esc(job.title + ' – JobRadar Deutschland');
   const company = 'Lina Online Shop';
   const location = esc(job.location);
   const description = esc(job.description);
-  const isContractor = /freie Mitarbeit|freiberuf|selbstständig|selbststaendig|honorar/i.test([job.title,job.description].join(' '));
-  const employmentType = isContractor ? 'CONTRACTOR' : (job.employment_type || 'OTHER');
+  const validEmploymentTypes = new Set(['FULL_TIME','PART_TIME','CONTRACTOR','TEMPORARY','INTERN','VOLUNTEER','PER_DIEM','OTHER']);
+  const employmentType = validEmploymentTypes.has(job.employment_type) ? job.employment_type : 'OTHER';
+  const employmentLabel = employmentType === 'PART_TIME' ? 'Teilzeit' : employmentType === 'FULL_TIME' ? 'Vollzeit' : employmentType === 'CONTRACTOR' ? 'Freie Mitarbeit' : employmentType;
   const type = esc(employmentType);
   const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : null;
   const modifiedDate = job.updated_at ? new Date(String(job.updated_at).replace(' ','T') + (String(job.updated_at).endsWith('Z') ? '' : 'Z')) : null;
@@ -42,9 +39,9 @@ export async function onRequestGet({ params, env, request }) {
   };
   return html(`<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${pageTitle}</title><meta name="description" content="${description.slice(0,155)}">
+<title>${pageTitle}</title><meta name="description" content="${description.slice(0,155)}"><meta name="robots" content="index,follow">
 <link rel="canonical" href="${url}"><script type="application/ld+json">${JSON.stringify(schema).replace(/</g,'\\u003c')}</script>
 <link rel="stylesheet" href="/style.css"><style>.job-view-counter{margin-top:22px;padding-top:12px;border-top:1px solid #e4eaf2;color:#66748a;font-size:13px}</style></head><body>
 <header class="site-header"><a class="brand" href="/"><span class="brand-mark">JR</span><span>JobRadar <b>Deutschland</b></span></a><nav><a href="/">Alle Stellenangebote</a></nav></header>
-<main class="admin-wrap"><p class="eyebrow">AKTUELLES STELLENANGEBOT</p><article class="admin-card"><h1>${title}</h1><p><strong>${company}</strong> · ${location}</p><p>${type}</p>${dateModified ? '<p class="last-updated">Zuletzt aktualisiert am '+new Date(dateModified+'T00:00:00Z').toLocaleDateString('de-DE')+'</p>' : ''}<p>${description}</p>${job.category ? '<p>Kategorie: '+esc(job.category)+'</p>' : ''}${job.apply_url ? '<p><a class="btn secondary" href="'+esc(job.apply_url)+'" rel="nofollow noopener" target="_blank">Externe Bewerbung</a></p>' : ''}<p><a class="btn primary" href="/bewerbung.html?stelle=${job.id}">Jetzt bewerben</a></p><p class="job-view-counter">Aufrufe: <strong id="jobViewCount">…</strong></p><p><a href="/">← Zurück zu allen Stellenangeboten</a></p></article></main><script>(async()=>{const target=document.getElementById("jobViewCount");try{const response=await fetch("/api/visitor-count?jobId=${job.id}",{cache:"no-store"});if(!response.ok)throw new Error();const data=await response.json();target.textContent=Number(data.count).toLocaleString("de-DE")}catch(error){target.textContent="–"}})();</script></body></html>`);
+<main class="admin-wrap"><p class="eyebrow">AKTUELLES STELLENANGEBOT</p><article class="admin-card"><h1>${title}</h1><p><strong>${company}</strong> · ${location}</p><p>${esc(employmentLabel)}</p>${dateModified ? '<p class="last-updated">Zuletzt aktualisiert am '+new Date(dateModified+'T00:00:00Z').toLocaleDateString('de-DE')+'</p>' : ''}<p>${description}</p>${job.category ? '<p>Kategorie: '+esc(job.category)+'</p>' : ''}${job.apply_url ? '<p><a class="btn secondary" href="'+esc(job.apply_url)+'" rel="nofollow noopener" target="_blank">Externe Bewerbung</a></p>' : ''}<p><a class="btn primary" href="/bewerbung.html?stelle=${job.id}">Jetzt bewerben</a></p><p class="job-view-counter">Aufrufe: <strong id="jobViewCount">…</strong></p><p><a href="/">← Zurück zu allen Stellenangeboten</a></p></article></main><script>(async()=>{const target=document.getElementById("jobViewCount");try{const response=await fetch("/api/visitor-count?jobId=${job.id}",{cache:"no-store"});if(!response.ok)throw new Error();const data=await response.json();target.textContent=Number(data.count).toLocaleString("de-DE")}catch(error){target.textContent="–"}})();</script></body></html>`);
 }
