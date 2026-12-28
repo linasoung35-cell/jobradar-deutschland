@@ -2,6 +2,7 @@ import { html, esc } from '../_shared.js';
 
 export async function onRequestGet({ params, env, request }) {
   const id = Number(params.id);
+  if ([2,3,4,5,6].includes(id)) return html('<!doctype html><html lang="de"><meta charset="utf-8"><title>Stellenanzeige nicht mehr verfügbar – JobRadar Deutschland</title><meta name="robots" content="noindex,follow"><h1>Diese Stellenanzeige ist nicht mehr aktuell.</h1><p>Bitte sieh dir die aktuellen Stellenangebote an.</p><a href="/">Zu den aktuellen Stellenangeboten</a></html>', 410);
   if (!Number.isInteger(id) || id < 1) return html('<h1>Stellenanzeige nicht gefunden</h1>', 404);
   const job = await env.DB.prepare("SELECT id,title,company,location,employment_type,category,description,apply_url,published_at,updated_at FROM jobs WHERE id=? AND status='approved'").bind(id).first();
   if (!job) return html('<!doctype html><html lang="de"><meta charset="utf-8"><title>Nicht gefunden – JobRadar Deutschland</title><h1>Stellenanzeige nicht gefunden</h1><p>Diese Anzeige ist nicht verfügbar.</p><a href="/">Zur Startseite</a></html>', 404);
