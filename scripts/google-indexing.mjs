@@ -132,7 +132,7 @@ try { previous = JSON.parse(await readFile(STATE_PATH, "utf8")); } catch {}
 const next = Object.fromEntries(Object.entries(previous).filter(([, old]) => !old.url?.startsWith(BASE + "/")));
 const activeUrls = new Set();
 
-let updated = 0, unchanged = 0, deleted = 0, failed = 0;
+let updated = 0, unchanged = 0, failed = 0;
 for (const job of allJobs) {
   // JobRadar contains both numeric IDs and slug-based listing IDs.
   // Keep the API's actual path segment instead of coercing slugs to Number.
@@ -185,20 +185,15 @@ for (const job of allJobs) {
   }
 }
 
+// Never tell Google that a listing was deleted merely because it is
+// temporarily absent from the API or sitemap. Missing inventory is not proof
+// that an active job was removed; preserve prior state and leave the URL alone.
 for (const [id, old] of Object.entries(previous)) {
-  if (old.active && old.url?.startsWith(BASE + "/") && !activeUrls.has(old.url)) {
-    try {
-      await googleNotify(old.url, "URL_DELETED");
-      next[id] = { ...old, active: false };
-      deleted++;
-      console.log(`Google accepted notification: URL_DELETED ${old.url}`);
-    } catch (error) {
-      failed++;
-      console.error(`Google deletion notification failed for ${old.url}: ${error.message}`);
-      next[id] = old;
-    }
-  } else if (!next[id] && !old.active) {
+  if (!next[id]) {
     next[id] = old;
+    if (old.active && old.url?.startsWith(BASE + "/") && !activeUrls.has(old.url)) {
+      console.warn(`Preserving previously active URL without sending URL_DELETED: ${old.url}`);
+    }
   }
 }
 
@@ -229,5 +224,5 @@ for (const job of allJobs) {
 }
 console.log(`Google URL Inspection results: ${inspected} of ${allJobs.length} listing URLs.`);
 
-console.log(`Finished. Listing URLs: ${allJobs.length}; accepted update notifications: ${updated}; accepted delete notifications: ${deleted}; unchanged: ${unchanged}; failed: ${failed}.`);
+console.log(`Finished. Listing URLs: ${allJobs.length}; accepted update notifications: ${updated}; delete notifications: disabled; unchanged: ${unchanged}; failed: ${failed}.`);
 if (failed > 0) process.exitCode = 1;
