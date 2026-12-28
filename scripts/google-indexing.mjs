@@ -153,21 +153,35 @@ for (const job of allJobs) {
     published_at: job.published_at ?? ""
   })).digest("hex");
 
-  if (previous[id]?.active && previous[id]?.fingerprint === fingerprint) {
-    next[id] = { url, fingerprint, active: true };
+  const oldEntry = previous[id];
+  const sameContent = oldEntry?.active && oldEntry?.fingerprint === fingerprint;
+  const lastNotifiedAt = oldEntry?.lastNotifiedAt ? Date.parse(oldEntry.lastNotifiedAt) : 0;
+  const retryDue = !lastNotifiedAt || !Number.isFinite(lastNotifiedAt) ||
+    Date.now() - lastNotifiedAt >= 24 * 60 * 60 * 1000;
+
+  // Re-notify unchanged JobPosting URLs at most once per 24 hours. Google may
+  // accept a notification without having crawled or indexed the page yet.
+  if (sameContent && !retryDue) {
+    next[id] = oldEntry;
     unchanged++;
     continue;
   }
 
   try {
     await googleNotify(url, "URL_UPDATED");
-    next[id] = { url, fingerprint, active: true };
+    next[id] = {
+      url,
+      fingerprint,
+      active: true,
+      lastNotifiedAt: new Date().toISOString()
+    };
     updated++;
-    console.log(`Google accepted notification: URL_UPDATED ${url}`);
+    console.log(`Google accepted notification: URL_UPDATED ${url}` +
+      (sameContent ? " (24-hour retry)" : ""));
   } catch (error) {
     failed++;
     console.error(`Google notification failed for ${url}: ${error.message}`);
-    if (previous[id]) next[id] = previous[id];
+    if (oldEntry) next[id] = oldEntry;
   }
 }
 
