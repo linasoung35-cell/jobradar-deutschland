@@ -1,6 +1,19 @@
 name: Sync JobRadar jobs with Google
 
 on:
+  # Run regularly so newly approved listings are picked up even without a code change.
+  schedule:
+    - cron: "17 */6 * * *"
+  # Also sync immediately when public listing URLs or their SEO data may change.
+  push:
+    branches:
+      - main
+    paths:
+      - "functions/sitemap.xml.js"
+      - "functions/api/jobs/**"
+      - "functions/stellenangebot/**"
+      - "scripts/google-indexing.mjs"
+      - ".github/workflows/google-indexing.yml"
   workflow_dispatch:
 
 permissions:
@@ -55,6 +68,3 @@ jobs:
 
             echo "Warning: could not save indexing state after three attempts; Google notifications already completed."
           fi
-
-# Manual runs remain available; automated notifications are intentionally disabled.
-# Google URL_UPDATED acceptance is not the same as actual indexing.
