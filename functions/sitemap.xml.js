@@ -17,6 +17,7 @@ export async function onRequestGet({ env, request }) {
   // because the detail route accepts numeric database IDs only.
   const entries = [
     '<url><loc>' + origin + '/</loc></url>',
+    '<url><loc>' + origin + '/stellenangebote</loc></url>',
     // These two legacy listings still have dedicated, live detail-page handlers.
     '<url><loc>' + origin + '/stellenangebot/online-angebotsbetreuung</loc></url>',
     '<url><loc>' + origin + '/stellenangebot/verkaufsbetreuung-flexibel</loc></url>'
