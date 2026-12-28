@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - "scripts/googlebot-response-diagnostic.mjs"
+      - "index.html"
+      - "functions/sitemap.xml.js"
+      - "functions/stellenangebote.js"
+      - "functions/stellenangebot/**"
       - ".github/workflows/google-sitemap-diagnostic.yml"
 
 permissions:
