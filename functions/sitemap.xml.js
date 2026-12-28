@@ -6,7 +6,7 @@ export async function onRequestGet({ env, request }) {
   if (env.DB) {
     try {
       ({ results = [] } = await env.DB.prepare(
-        "SELECT id, published_at, updated_at FROM jobs WHERE status='approved' AND id NOT IN (2,3,4,5,6) ORDER BY published_at DESC"
+        "SELECT id, published_at, updated_at FROM jobs WHERE status='approved' ORDER BY published_at DESC"
       ).all());
     } catch (error) {
       results = [];
@@ -20,6 +20,7 @@ export async function onRequestGet({ env, request }) {
     '<url><loc>' + origin + '/stellenangebote</loc></url>',
     // These two legacy listings still have dedicated, live detail-page handlers.
     '<url><loc>' + origin + '/stellenangebot/online-angebotsbetreuung</loc></url>',
+    '<url><loc>' + origin + '/stellenangebot/verkaufsbetreuung-flexibel</loc></url>',
   ];
 
   for (const job of results) {
