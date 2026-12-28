@@ -9,7 +9,8 @@ export async function onRequestGet({ params, env, request }) {
   const title = esc(job.title);
   const rawPageTitle = String(job.title || 'Stellenangebot');
   const pageTitle = esc((rawPageTitle.length > 50 ? rawPageTitle.slice(0, 47).trimEnd() + '…' : rawPageTitle) + ' – JobRadar Deutschland');
-  const company = 'JobRadar Deutschland';
+  const storedCompany = String(job.company || '').trim();
+  const company = !storedCompany || /lina online shop/i.test(storedCompany) ? 'JobRadar Deutschland' : storedCompany;
   const location = esc(job.location);
   const description = esc(job.description);
   const validEmploymentTypes = new Set(['FULL_TIME','PART_TIME','CONTRACTOR','TEMPORARY','INTERN','VOLUNTEER','PER_DIEM','OTHER']);
@@ -29,7 +30,7 @@ export async function onRequestGet({ params, env, request }) {
     ...(date ? {datePosted:date} : {}),
     ...(dateModified ? {dateModified} : {}),
     employmentType,
-    hiringOrganization:{'@type':'Organization',name:'JobRadar Deutschland'},
+    hiringOrganization:{'@type':'Organization',name:company},
     ...(isRemote ? {
       jobLocationType:'TELECOMMUTE',
       applicantLocationRequirements:{'@type':'Country',name:'Germany'}
