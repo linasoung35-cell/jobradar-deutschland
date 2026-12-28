@@ -15,7 +15,7 @@ export async function onRequest(context) {
   const items = staticJobs.map(job => '<li><a href="' + job.url + '">' + esc(job.title) + '</a></li>');
   if (context.env.DB) {
     try {
-      const { results = [] } = await context.env.DB.prepare("SELECT id, title, company, location FROM jobs WHERE status = 'approved' AND id NOT IN (2,3,4,5,6) ORDER BY published_at DESC LIMIT 100").all();
+      const { results = [] } = await context.env.DB.prepare("SELECT id, title, company, location FROM jobs WHERE status = 'approved' ORDER BY published_at DESC LIMIT 100").all();
       for (const job of results) {
         items.push('<li><a href="/stellenangebot/' + encodeURIComponent(job.id) + '">' + esc(job.title) + '</a> – ' + esc(job.company) + ' · ' + esc(job.location) + '</li>');
       }
