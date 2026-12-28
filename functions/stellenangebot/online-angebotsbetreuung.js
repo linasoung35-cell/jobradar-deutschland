@@ -23,7 +23,7 @@ const schema = {
   "title": title,
   "description": description,
   "datePosted": "2026-12-28",
-  "employmentType": ["PART_TIME", "CONTRACTOR"],
+  "employmentType": "PART_TIME",
   "hiringOrganization": {"@type":"Organization","name":"JobRadar Deutschland"},
   "jobLocationType": "TELECOMMUTE",
   "applicantLocationRequirements": {"@type":"Country","name":"Germany"},
