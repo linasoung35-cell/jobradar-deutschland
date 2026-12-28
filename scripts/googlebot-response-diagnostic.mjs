@@ -5,12 +5,14 @@ const paths = [
   "/robots.txt",
   "/sitemap.xml",
   "/",
+  "/stellenangebote",
   "/stellenangebot/online-angebotsbetreuung",
   "/stellenangebot/verkaufsbetreuung-flexibel",
   "/stellenangebot/2",
   "/stellenangebot/3",
   "/stellenangebot/4",
-  "/stellenangebot/5"
+  "/stellenangebot/5",
+  "/stellenangebot/6"
 ];
 const agents = {
   browser: "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
