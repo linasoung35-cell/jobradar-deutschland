@@ -32,8 +32,18 @@ for (const path of paths) {
       });
       const body = await response.text();
       const headers = response.headers;
+      const requiredJobLinks = [
+        "/stellenangebot/online-angebotsbetreuung",
+        "/stellenangebot/verkaufsbetreuung-flexibel",
+        "/stellenangebot/2",
+        "/stellenangebot/3",
+        "/stellenangebot/4",
+        "/stellenangebot/5",
+        "/stellenangebot/6"
+      ];
       const result = {
         agent: label,
+        hasAllJobLinks: path === "/" ? requiredJobLinks.every((url) => body.includes(`href="${url}"`)) : undefined,
         status: response.status,
         redirected: response.status >= 300 && response.status < 400,
         location: headers.get("location"),
@@ -71,15 +81,7 @@ for (const path of paths) {
   if (path === "/sitemap.xml" && results.some(r => r.urlCount !== 9 || !r.hasUrlset || !r.hasSitemapLoc)) {
     throw new Error("Sitemap is missing expected URLs or has invalid XML structure");
   }
-  if (path === "/" && results.some(r => ![
-    "/stellenangebot/online-angebotsbetreuung",
-    "/stellenangebot/verkaufsbetreuung-flexibel",
-    "/stellenangebot/2",
-    "/stellenangebot/3",
-    "/stellenangebot/4",
-    "/stellenangebot/5",
-    "/stellenangebot/6"
-  ].every((url) => body.includes(`href="${url}"`)))) {
+  if (path === "/" && results.some(r => !r.hasAllJobLinks)) {
     throw new Error("Homepage is missing one or more crawlable links to the seven job pages");
   }
   if (path.startsWith("/stellenangebot/") && results.some(r => !r.hasSelfCanonical || !r.hasJobPosting || r.hasNoindex)) {
