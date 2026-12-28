@@ -11,6 +11,7 @@ on:
     paths:
       - "functions/sitemap.xml.js"
       - "functions/api/jobs/**"
+      - "functions/api/jobs.js"
       - "functions/stellenangebot/**"
       - "scripts/google-indexing.mjs"
       - ".github/workflows/google-indexing.yml"
