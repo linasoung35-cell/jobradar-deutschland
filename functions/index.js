@@ -21,7 +21,7 @@ export async function onRequestGet(context) {
       const url = '/stellenangebot/' + Number(job.id);
       return '<article class="job-card seo-job-link">' +
         '<h3><a href="' + url + '">' + esc(job.title || 'Stellenangebot') + '</a></h3>' +
-        '<p>' + esc(job.company || '') + (job.location ? ' · ' + esc(job.location) : '') + '</p>' +
+        '<p>' + 'JobRadar Deutschland' + (job.location ? ' · ' + esc(job.location) : '') + '</p>' +
         '<p><a href="' + url + '">Stellenanzeige ansehen</a></p>' +
         '</article>';
     }).join('');
