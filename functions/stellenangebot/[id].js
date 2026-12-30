@@ -8,7 +8,8 @@ export async function onRequestGet({ params, env, request }) {
   const url = 'https://jobradar-deutschland.pages.dev/stellenangebot/' + job.id;
   const title = esc(job.title);
   const rawPageTitle = String(job.title || 'Stellenangebot');
-  const pageTitle = esc((rawPageTitle.length > 50 ? rawPageTitle.slice(0, 47).trimEnd() + '…' : rawPageTitle) + ' – JobRadar Deutschland');
+  const shortPageTitle = rawPageTitle.length > 37 ? rawPageTitle.slice(0, 34).trimEnd() + '…' : rawPageTitle;
+  const pageTitle = esc(shortPageTitle + ' – JobRadar');
   const storedCompany = String(job.company || '').trim();
   const company = !storedCompany || /lina online shop/i.test(storedCompany) ? 'JobRadar Deutschland' : storedCompany;
   const location = esc(job.location);
