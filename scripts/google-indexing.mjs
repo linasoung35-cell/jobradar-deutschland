@@ -143,7 +143,9 @@ for (const job of allJobs) {
   }
   const url = job.url || `${BASE}/stellenangebot/${encodeURIComponent(id)}`;
   activeUrls.add(url);
-  const fingerprint = job.fingerprint || createHash("sha256").update(JSON.stringify({
+  const fingerprint = createHash("sha256").update(JSON.stringify({
+    seoMetaVersion: "jobradar-meta-description-v2",
+    sourceFingerprint: job.fingerprint ?? "",
     title: job.title ?? "",
     company: job.company ?? "",
     location: job.location ?? "",
