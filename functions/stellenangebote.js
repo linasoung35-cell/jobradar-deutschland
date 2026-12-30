@@ -14,8 +14,7 @@ export async function onRequestGet({ env, request }) {
   }
   const cards = jobs.map(job => {
     const id = Number(job.id), url = '/stellenangebot/' + id;
-    const rawCompany = String(job.company || '').trim();
-    const company = !rawCompany || /lina online shop/i.test(rawCompany) ? 'JobRadar Deutschland' : rawCompany;
+    const company = 'JobRadar Deutschland';
     const meta = [company, job.location, job.employment_type].filter(Boolean).map(esc).join(' · ');
     const description = String(job.description || '').replace(/\s+/g, ' ').trim().slice(0, 240);
     return '<article class="job-card"><h2><a href="' + url + '">' + esc(job.title || 'Stellenangebot') + '</a></h2>' +
