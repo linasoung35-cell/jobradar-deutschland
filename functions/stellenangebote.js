@@ -12,10 +12,21 @@ export async function onRequestGet({ env, request }) {
   } catch (error) {
     return html('<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="robots" content="noindex,follow"><title>Stellenangebote – JobRadar Deutschland</title></head><body><main><h1>Stellenangebote</h1><p>Die Stellenangebote können gerade nicht geladen werden. Bitte später erneut versuchen.</p><a href="/">Zur Startseite</a></main></body></html>', 503);
   }
+  const employmentLabel = job => {
+    const raw = String(job.employment_type || '').toUpperCase();
+    const text = [job.title, job.description, job.category].join(' ');
+    if (raw === 'FULL_TIME') return 'Vollzeit';
+    if (raw === 'PART_TIME') return /minijob/i.test(text) ? 'Minijob / Teilzeit' : 'Teilzeit';
+    if (raw === 'CONTRACTOR') return 'Freie Mitarbeit';
+    if (raw === 'TEMPORARY') return 'Befristet';
+    if (raw === 'INTERN') return 'Praktikum';
+    if (raw === 'OTHER' && /minijob/i.test(text)) return 'Minijob';
+    return 'Weitere Beschäftigungsart';
+  };
   const cards = jobs.map(job => {
     const id = Number(job.id), url = '/stellenangebot/' + id;
     const company = 'JobRadar Deutschland';
-    const meta = [company, job.location, job.employment_type].filter(Boolean).map(esc).join(' · ');
+    const meta = [company, job.location, employmentLabel(job)].filter(Boolean).map(esc).join(' · ');
     const description = String(job.description || '').replace(/\s+/g, ' ').trim().slice(0, 240);
     return '<article class="job-card"><h2><a href="' + url + '">' + esc(job.title || 'Stellenangebot') + '</a></h2>' +
       (meta ? '<p>' + meta + '</p>' : '') +
