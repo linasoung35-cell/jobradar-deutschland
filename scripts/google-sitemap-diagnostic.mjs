@@ -5,7 +5,7 @@ const SITE = `${BASE}/`;
 const SITEMAP_URL = `${BASE}/sitemap.xml`;
 
 const auth = new GoogleAuth({
-  scopes: ["https://www.googleapis.com/auth/webmasters"]
+  scopes: ["https://www.googleapis.com/auth/webmasters.readonly"]
 });
 const client = await auth.getClient();
 
