@@ -1,0 +1,59 @@
+name: Sync JobRadar jobs with Google
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/google-indexing.mjs"
+      - "functions/**"
+      - "index.html"
+      - "robots.txt"
+      - ".github/workflows/google-indexing.yml"
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency:
+  group: jobradar-google-indexing
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Authenticate with Google using GitHub OIDC
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/809458929333/locations/global/workloadIdentityPools/github-actions/providers/github
+          service_account: jobkompass-indexing@jobkompass-deutschland.iam.gserviceaccount.com
+          access_token_scopes: https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/indexing,https://www.googleapis.com/auth/siteverification,https://www.googleapis.com/auth/webmasters
+
+      - name: Install Google authentication library
+        run: npm install --no-save google-auth-library
+
+      - name: Notify Google about approved JobRadar listings and inspect URLs
+        run: node scripts/google-indexing.mjs
+
+      - name: Save indexing state
+        if: always()
+        run: |
+          if ! git diff --quiet -- indexing-state.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add indexing-state.json
+            git commit -m "Update JobRadar Google indexing state"
+            git push
+          fi
