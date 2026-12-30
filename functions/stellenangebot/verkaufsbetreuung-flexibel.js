@@ -27,13 +27,13 @@ const schema = {
   "hiringOrganization": {"@type":"Organization","name":"JobRadar Deutschland"},
   "jobLocationType": "TELECOMMUTE",
   "applicantLocationRequirements": {"@type":"Country","name":"Germany"},
-  "url": "https://jobradar-deutschland.pages.dev/stellenangebot/verkaufsbetreuung-flexibel"
+  "url": "https://jobradar-deutschland.pages.dev/stellenangebot/online-angebotsbetreuung"
 };
 export async function onRequestGet() {
   const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
     '<meta name="robots" content="index,follow"><title>' + esc(title) + ' – JobRadar Deutschland</title>' +
     '<meta name="description" content="' + esc(intro.slice(0,155)) + '">' +
-    '<link rel="canonical" href="https://jobradar-deutschland.pages.dev/stellenangebot/verkaufsbetreuung-flexibel">' +
+    '<link rel="canonical" href="https://jobradar-deutschland.pages.dev/stellenangebot/online-angebotsbetreuung">' +
     '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g,'\\u003c') + '</script>' +
     '<style>body{font:16px/1.7 system-ui,sans-serif;margin:0;padding:24px;color:#242424;background:#f7f7f7}main{max-width:850px;margin:30px auto;background:#fff;padding:28px;border:1px solid #ddd;border-radius:14px}h1{line-height:1.25}h2{margin-top:28px}li{margin:6px 0}.meta{color:#555}.pay{font-size:1.08rem;font-weight:700}</style></head>' +
     '<body><main><p><a href="/stellenangebote">← Alle Stellenangebote</a></p><p class="meta">100 % Homeoffice · Deutschlandweit · Minijob / Teilzeit</p>' +
