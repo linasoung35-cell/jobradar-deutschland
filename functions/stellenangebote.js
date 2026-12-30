@@ -23,8 +23,14 @@ export async function onRequestGet({ env, request }) {
     if (raw === 'OTHER' && /minijob/i.test(text)) return 'Minijob';
     return 'Weitere Beschäftigungsart';
   };
-  const cards = jobs.map(job => {
-    const id = Number(job.id), url = '/stellenangebot/' + id;
+  const fixedJob = {
+    title: 'Mitarbeiterin für Online-Verkauf im Homeoffice (m/w/d) – Minijob / Teilzeit',
+    location: 'Deutschlandweit · 100 % Homeoffice',
+    employment_type: 'PART_TIME',
+    description: 'Verkaufsanzeigen für hochwertige Haushaltsgeräte mit bereitgestellten Vorlagen erstellen und veröffentlichen. Schriftliche Kundenanfragen beantworten; keine Telefonate. 603 € garantierte monatliche Vergütung auf Minijob-Basis plus 10 % Provision.',
+    url: '/stellenangebot/online-angebotsbetreuung'
+  };
+  const renderCard = (job, url) => {
     const company = 'JobRadar Deutschland';
     const meta = [company, job.location, employmentLabel(job)].filter(Boolean).map(esc).join(' · ');
     const description = String(job.description || '').replace(/\s+/g, ' ').trim().slice(0, 240);
@@ -32,7 +38,11 @@ export async function onRequestGet({ env, request }) {
       (meta ? '<p>' + meta + '</p>' : '') +
       (description ? '<p>' + esc(description) + '</p>' : '') +
       '<p><a href="' + url + '">Stellenangebot ansehen</a></p></article>';
-  }).join('\n');
+  };
+  const cards = [
+    renderCard(fixedJob, fixedJob.url),
+    ...jobs.map(job => renderCard(job, '/stellenangebot/' + Number(job.id)))
+  ].join('\n');
   const body = cards || '<p>Aktuell sind keine freigegebenen Stellenangebote verfügbar.</p>';
   return html(`<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Alle Stellenangebote – JobRadar Deutschland</title>
