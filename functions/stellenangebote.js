@@ -21,7 +21,7 @@ export async function onRequestGet({ env, request }) {
     if (raw === 'TEMPORARY') return 'Befristet';
     if (raw === 'INTERN') return 'Praktikum';
     if (raw === 'OTHER' && /minijob/i.test(text)) return 'Minijob';
-    return 'Weitere Beschäftigungsart';
+    return 'Sonstige Beschäftigungsart';
   };
   const fixedJob = {
     title: 'Mitarbeiterin für Online-Verkauf im Homeoffice (m/w/d) – Minijob / Teilzeit',
