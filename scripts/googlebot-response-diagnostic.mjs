@@ -19,26 +19,36 @@ const agents = {
   googlebotSmartphone: "Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 };
 
+const requiredJobLinks = [
+  "/stellenangebot/online-angebotsbetreuung",
+  "/stellenangebot/2",
+  "/stellenangebot/3",
+  "/stellenangebot/4",
+  "/stellenangebot/5",
+  "/stellenangebot/6"
+];
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
 console.log("JobRadar live response comparison — no Search Console requests");
 for (const path of paths) {
   console.log("\nPATH", path);
   const results = [];
   for (const [label, userAgent] of Object.entries(agents)) {
     try {
-      const response = await fetch(BASE + path, {
-        redirect: "manual",
-        headers: { "user-agent": userAgent, "accept": path.endsWith(".xml") ? "application/xml,text/xml,*/*" : "*/*" }
-      });
-      const body = await response.text();
+      let response, body;
+      const attempts = path === "/stellenangebote" && label === "browser" ? 12 : 1;
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        response = await fetch(BASE + path, {
+          redirect: "manual",
+          headers: { "user-agent": userAgent, "accept": path.endsWith(".xml") ? "application/xml,text/xml,*/*" : "*/*" }
+        });
+        body = await response.text();
+        const ready = path !== "/stellenangebote" || requiredJobLinks.every(url => body.includes(`href="${url}"`));
+        if (ready || attempt === attempts - 1) break;
+        console.log(`Waiting for Cloudflare Pages deployment of ${path} (attempt ${attempt + 1}/${attempts})`);
+        await sleep(5000);
+      }
       const headers = response.headers;
-      const requiredJobLinks = [
-        "/stellenangebot/online-angebotsbetreuung",
-        "/stellenangebot/2",
-        "/stellenangebot/3",
-        "/stellenangebot/4",
-        "/stellenangebot/5",
-        "/stellenangebot/6"
-      ];
       const result = {
         agent: label,
         hasAllJobLinks: path === "/" || path === "/stellenangebote" ? requiredJobLinks.every((url) => body.includes(`href="${url}"`)) : undefined,
