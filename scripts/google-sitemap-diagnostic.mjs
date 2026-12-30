@@ -5,7 +5,7 @@ const SITE = `${BASE}/`;
 const SITEMAP_URL = `${BASE}/sitemap.xml`;
 
 const auth = new GoogleAuth({
-  scopes: ["https://www.googleapis.com/auth/webmasters.readonly"]
+  scopes: ["https://www.googleapis.com/auth/webmasters"]
 });
 const client = await auth.getClient();
 
@@ -45,6 +45,23 @@ try {
         errors: entry.errors ?? null,
         warnings: entry.warnings ?? null
       }, null, 2));
+
+      // If Google has left the sitemap pending for more than seven days,
+      // submit it once more. The updated lastSubmitted value prevents hourly repeats.
+      const lastSubmittedAt = Date.parse(entry.lastSubmitted || "");
+      const stalePending = entry.isPending === true &&
+        !entry.lastDownloaded &&
+        Number.isFinite(lastSubmittedAt) &&
+        Date.now() - lastSubmittedAt > 7 * 24 * 60 * 60 * 1000;
+      if (stalePending) {
+        const submit = await client.request({
+          url: `https://searchconsole.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SITE)}/sitemaps/${encodeURIComponent(SITEMAP_URL)}`,
+          method: "PUT"
+        });
+        console.log("SITEMAP_RESUBMIT_ACCEPTED:", submit.status, SITEMAP_URL);
+      } else {
+        console.log("SITEMAP_RESUBMIT_SKIPPED: sitemap is not pending beyond the seven-day threshold.");
+      }
     }
   }
 } catch (error) {
