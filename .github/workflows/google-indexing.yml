@@ -47,6 +47,9 @@ jobs:
       - name: Notify Google about approved JobRadar listings and inspect URLs
         run: node scripts/google-indexing.mjs
 
+      - name: Read Google Search Console sitemap processing status
+        run: node scripts/google-sitemap-diagnostic.mjs
+
       - name: Save indexing state
         if: always()
         run: |
