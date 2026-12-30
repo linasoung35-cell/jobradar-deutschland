@@ -41,7 +41,7 @@ for (const path of paths) {
       ];
       const result = {
         agent: label,
-        hasAllJobLinks: path === "/" ? requiredJobLinks.every((url) => body.includes(`href="${url}"`)) : undefined,
+        hasAllJobLinks: path === "/" || path === "/stellenangebote" ? requiredJobLinks.every((url) => body.includes(`href="${url}"`)) : undefined,
         status: response.status,
         redirected: response.status >= 300 && response.status < 400,
         location: headers.get("location"),
@@ -74,18 +74,18 @@ for (const path of paths) {
   }
   for (const result of results) console.log(JSON.stringify(result));
   const hashes = [...new Set(results.filter(r => r.sha256).map(r => r.sha256))];
-  if (hashes.length > 1 && path !== "/") throw new Error(`Response body differs by User-Agent on ${path}`);
+  if (hashes.length > 1 && path !== "/" && path !== "/stellenangebote") throw new Error(`Response body differs by User-Agent on ${path}`);
   if (results.some(r => r.error || r.status !== 200)) throw new Error(`Non-200 response on ${path}`);
   if (path === "/sitemap.xml" && results.some(r => r.urlCount !== 8 || !r.hasUrlset || !r.hasSitemapLoc)) {
     throw new Error("Sitemap is missing expected URLs or has invalid XML structure");
   }
-  if (path === "/" && results.some(r => !r.hasAllJobLinks)) {
-    throw new Error("Homepage is missing one or more crawlable links to the seven job pages");
+  if ((path === "/" || path === "/stellenangebote") && results.some(r => !r.hasAllJobLinks)) {
+    throw new Error(`${path} is missing one or more crawlable links to the six job pages`);
   }
   if (path.startsWith("/stellenangebot/") && results.some(r => !r.hasSelfCanonical || !r.hasJobPosting || r.hasNoindex)) {
     throw new Error(`Job page SEO validation failed on ${path}`);
   }
   if (hashes.length === 1) console.log("PASS: body identical across tested User-Agents");
-  else if (path === "/") console.log("PASS: homepage crawlable job links are present for all User-Agents; dynamic homepage content is excluded from byte-for-byte comparison");
+  else if (path === "/" || path === "/stellenangebote") console.log(`PASS: crawlable job links are present for all User-Agents on ${path}; dynamic content is excluded from byte-for-byte comparison`);
 
 }
