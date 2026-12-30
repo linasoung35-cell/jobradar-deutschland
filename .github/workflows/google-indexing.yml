@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "scripts/google-indexing.mjs"
+      - "scripts/google-sitemap-diagnostic.mjs"
       - "functions/**"
       - "index.html"
       - "robots.txt"
