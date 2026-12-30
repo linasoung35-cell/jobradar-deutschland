@@ -22,7 +22,7 @@ export async function onRequestGet({ params, env, request }) {
     : employmentType === 'TEMPORARY' ? 'Befristet'
     : employmentType === 'INTERN' ? 'Praktikum'
     : employmentType === 'OTHER' && /minijob/i.test([job.title, job.description, job.category].join(' ')) ? 'Minijob'
-    : 'Weitere Beschäftigungsart';
+    : 'Sonstige Beschäftigungsart';
   const type = esc(employmentType);
   const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : null;
   const modifiedDate = job.updated_at ? new Date(String(job.updated_at).replace(' ','T') + (String(job.updated_at).endsWith('Z') ? '' : 'Z')) : null;
