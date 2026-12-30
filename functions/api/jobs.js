@@ -8,5 +8,5 @@ export async function onRequestGet({request,env}) {
   if(loc){sql+=" AND j.location LIKE ?";args.push('%'+loc+'%')}
   sql+=" ORDER BY j.published_at DESC LIMIT 100";
   const {results=[]}=await env.DB.prepare(sql).bind(...args).all();
-  return json({jobs:results});
+  return json({jobs:results.map(job=>({...job,company:"JobRadar Deutschland"}))});
 }
