@@ -31,7 +31,7 @@ const schema = {
 };
 export async function onRequestGet() {
   const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="robots" content="index,follow"><title>' + esc(title) + ' – JobRadar Deutschland</title>' +
+    '<meta name="robots" content="index,follow"><title>Online-Verkauf im Homeoffice – JobRadar</title>' +
     '<meta name="description" content="' + esc(intro.slice(0,155)) + '">' +
     '<link rel="canonical" href="https://jobradar-deutschland.pages.dev/stellenangebot/online-angebotsbetreuung">' +
     '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g,'\\u003c') + '</script>' +
