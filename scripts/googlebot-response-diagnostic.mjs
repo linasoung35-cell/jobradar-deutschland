@@ -7,7 +7,6 @@ const paths = [
   "/",
   "/stellenangebote",
   "/stellenangebot/online-angebotsbetreuung",
-  "/stellenangebot/verkaufsbetreuung-flexibel",
   "/stellenangebot/2",
   "/stellenangebot/3",
   "/stellenangebot/4",
@@ -34,7 +33,6 @@ for (const path of paths) {
       const headers = response.headers;
       const requiredJobLinks = [
         "/stellenangebot/online-angebotsbetreuung",
-        "/stellenangebot/verkaufsbetreuung-flexibel",
         "/stellenangebot/2",
         "/stellenangebot/3",
         "/stellenangebot/4",
@@ -78,7 +76,7 @@ for (const path of paths) {
   const hashes = [...new Set(results.filter(r => r.sha256).map(r => r.sha256))];
   if (hashes.length > 1) throw new Error(`Response body differs by User-Agent on ${path}`);
   if (results.some(r => r.error || r.status !== 200)) throw new Error(`Non-200 response on ${path}`);
-  if (path === "/sitemap.xml" && results.some(r => r.urlCount !== 9 || !r.hasUrlset || !r.hasSitemapLoc)) {
+  if (path === "/sitemap.xml" && results.some(r => r.urlCount !== 8 || !r.hasUrlset || !r.hasSitemapLoc)) {
     throw new Error("Sitemap is missing expected URLs or has invalid XML structure");
   }
   if (path === "/" && results.some(r => !r.hasAllJobLinks)) {
