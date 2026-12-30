@@ -15,7 +15,14 @@ export async function onRequestGet({ params, env, request }) {
   const description = esc(job.description);
   const validEmploymentTypes = new Set(['FULL_TIME','PART_TIME','CONTRACTOR','TEMPORARY','INTERN','VOLUNTEER','PER_DIEM','OTHER']);
   const employmentType = validEmploymentTypes.has(job.employment_type) ? job.employment_type : 'OTHER';
-  const employmentLabel = employmentType === 'PART_TIME' ? 'Teilzeit' : employmentType === 'FULL_TIME' ? 'Vollzeit' : employmentType === 'CONTRACTOR' ? 'Freie Mitarbeit' : employmentType;
+  const employmentLabel = employmentType === 'PART_TIME'
+    ? (/minijob/i.test([job.title, job.description, job.category].join(' ')) ? 'Minijob / Teilzeit' : 'Teilzeit')
+    : employmentType === 'FULL_TIME' ? 'Vollzeit'
+    : employmentType === 'CONTRACTOR' ? 'Freie Mitarbeit'
+    : employmentType === 'TEMPORARY' ? 'Befristet'
+    : employmentType === 'INTERN' ? 'Praktikum'
+    : employmentType === 'OTHER' && /minijob/i.test([job.title, job.description, job.category].join(' ')) ? 'Minijob'
+    : 'Weitere Beschäftigungsart';
   const type = esc(employmentType);
   const date = job.published_at ? new Date(job.published_at).toISOString().slice(0,10) : null;
   const modifiedDate = job.updated_at ? new Date(String(job.updated_at).replace(' ','T') + (String(job.updated_at).endsWith('Z') ? '' : 'Z')) : null;
