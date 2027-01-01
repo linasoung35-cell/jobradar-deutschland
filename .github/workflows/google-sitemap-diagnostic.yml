@@ -1,29 +1,24 @@
-name: Diagnose JobRadar crawler responses
+name: JobRadar public sitemap diagnostic
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - "scripts/googlebot-response-diagnostic.mjs"
-      - "index.html"
-      - "functions/sitemap.xml.js"
-      - "functions/stellenangebote.js"
-      - "functions/stellenangebot/**"
-      - ".github/workflows/google-sitemap-diagnostic.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "41 5 * * *"
 
 permissions:
   contents: read
 
 jobs:
-  diagnose:
+  check:
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: "24"
-      - name: Compare live responses for browser and Googlebot User-Agents
-        run: node scripts/googlebot-response-diagnostic.mjs
+          node-version: "22"
+      - name: Check public sitemap response
+        run: |
+          set -euo pipefail
+          curl --fail-with-body --silent --show-error https://jobradar-deutschland.pages.dev/sitemap.xml -o /tmp/jobradar-sitemap.xml
+          grep -q '<urlset' /tmp/jobradar-sitemap.xml
+          echo "Public sitemap is reachable and contains a URL set. No Google API was used."
