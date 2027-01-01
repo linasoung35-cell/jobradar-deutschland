@@ -16,7 +16,7 @@ const benefits = [
   "Verpackung, Versand und Logistik werden übernommen",
   "Keine Investitionskosten und kein Startkapital erforderlich"
 ];
-const pay = "603 € garantierte monatliche Festvergütung auf Minijob-Basis plus 10 % Provision pro erfolgreich verkauftem Artikel.";
+const pay = "633 € garantierte monatliche Festvergütung auf Minijob-Basis plus 10 % Provision pro erfolgreich verkauftem Artikel.";
 const description = '<p>' + esc(intro) + '</p><h2>Deine Aufgaben</h2><ul>' + duties.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>Das bieten wir</h2><ul>' + benefits.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>Vergütung</h2><p>' + esc(pay) + '</p>';
 const schema = {
   "@context": "https://schema.org",
