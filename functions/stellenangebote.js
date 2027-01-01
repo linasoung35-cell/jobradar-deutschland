@@ -27,7 +27,7 @@ export async function onRequestGet({ env, request }) {
     title: 'Mitarbeiterin für Online-Verkauf im Homeoffice (m/w/d) – Minijob / Teilzeit',
     location: 'Deutschlandweit · 100 % Homeoffice',
     employment_type: 'PART_TIME',
-    description: 'Verkaufsanzeigen für hochwertige Haushaltsgeräte mit bereitgestellten Vorlagen erstellen und veröffentlichen. Schriftliche Kundenanfragen beantworten; keine Telefonate. 603 € garantierte monatliche Vergütung auf Minijob-Basis plus 10 % Provision.',
+    description: 'Verkaufsanzeigen für hochwertige Haushaltsgeräte mit bereitgestellten Vorlagen erstellen und veröffentlichen. Schriftliche Kundenanfragen beantworten; keine Telefonate. 633 € garantierte monatliche Festvergütung auf Minijob-Basis plus 10 % Provision.',
     url: '/stellenangebot/online-angebotsbetreuung'
   };
   const renderCard = (job, url) => {
