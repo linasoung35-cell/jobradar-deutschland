@@ -1,22 +1,23 @@
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const title = "Mitarbeiterin für Online-Verkauf im Homeoffice (m/w/d) – Minijob / Teilzeit";
-const intro = "Für den Verkauf hochwertiger Haushaltsgeräte auf Kleinanzeigen suchen wir zuverlässige Unterstützung bei der Erstellung und Veröffentlichung von Online-Anzeigen sowie der schriftlichen Kundenbetreuung.";
+const title = "Mitarbeiterin (m/w/d) für Online-Verkaufsassistenz und Produktkommunikation – Homeoffice";
+const intro = "Für den Online-Verkauf hochwertiger Haushaltsgeräte suchen wir zuverlässige Unterstützung. Du veröffentlichst vorbereitete Angebote und begleitest Interessenten mit freundlichen, schriftlichen Informationen bis zum erfolgreichen Verkauf.";
 const duties = [
-  "Erstellen und Veröffentlichen von Verkaufsanzeigen auf Kleinanzeigen",
-  "Schriftliche Beantwortung von Kundenanfragen und Betreuung von Interessenten",
-  "Weitergabe der bereitgestellten Produktinformationen und Preise",
-  "Pflege und Aktualisierung der Online-Angebote"
+  "Vorbereitete Verkaufsanzeigen auf Kleinanzeigen einstellen und veröffentlichen",
+  "Interessenten schriftlich zu den bereitgestellten Produktinformationen informieren",
+  "Eingehende Nachrichten zuverlässig bearbeiten und offene Fragen anhand der Vorlagen beantworten",
+  "Angebotsangaben und Preise anhand der gelieferten Informationen korrekt übernehmen",
+  "Interessenten im schriftlichen Austausch durch den Kaufprozess begleiten"
 ];
 const benefits = [
   "100 % Homeoffice – deutschlandweit",
   "Flexible Zeiteinteilung",
-  "Keine Telefonate und keine persönliche Kundenberatung – die Kommunikation erfolgt schriftlich",
+  "Keine Telefonate, keine Kaltakquise und keine persönlichen Verkaufsgespräche",
   "Produktbilder, Vorlagen, Preise und Informationen werden bereitgestellt",
   "Verpackung, Versand und Logistik werden übernommen",
   "Keine Investitionskosten und kein Startkapital erforderlich"
 ];
-const pay = "603 € garantierte monatliche Vergütung auf Minijob-Basis plus 10 % Provision pro erfolgreich verkauftem Artikel.";
-const description = '<p>' + esc(intro) + '</p><h2>Aufgaben</h2><ul>' + duties.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>Das bieten wir</h2><ul>' + benefits.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>Vergütung</h2><p>' + esc(pay) + '</p>';
+const pay = "603 € garantierte monatliche Festvergütung auf Minijob-Basis plus 10 % Provision pro erfolgreich verkauftem Artikel.";
+const description = '<p>' + esc(intro) + '</p><h2>Deine Aufgaben</h2><ul>' + duties.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>Das bieten wir</h2><ul>' + benefits.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul><h2>Vergütung</h2><p>' + esc(pay) + '</p>';
 const schema = {
   "@context": "https://schema.org",
   "@type": "JobPosting",
@@ -31,7 +32,7 @@ const schema = {
 };
 export async function onRequestGet() {
   const html = '<!doctype html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
-    '<meta name="robots" content="index,follow"><title>Online-Verkauf im Homeoffice – JobRadar</title>' +
+    '<meta name="robots" content="index,follow"><title>Online-Verkaufsassistenz im Homeoffice – JobRadar</title>' +
     '<meta name="description" content="' + esc(intro.slice(0,155)) + '">' +
     '<link rel="canonical" href="https://jobradar-deutschland.pages.dev/stellenangebot/online-angebotsbetreuung">' +
     '<script type="application/ld+json">' + JSON.stringify(schema).replace(/</g,'\\u003c') + '</script>' +
